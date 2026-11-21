@@ -83,6 +83,19 @@ const _options = [
     done: 'Peso corporal apagado.',
   ),
   _Option(
+    scope: ResetScope.runs,
+    icon: Icons.directions_run_rounded,
+    title: 'Apagar corridas',
+    subtitle: 'Corridas registradas e o plano de corrida.',
+    question: 'Apagar as corridas?',
+    message:
+        'Todas as corridas e o plano de corrida serão apagados. Treinos, '
+        'peso e equipamentos continuam. Os dias de corrida no calendário só '
+        'saem se você também apagar o progresso. Não dá para desfazer.',
+    confirm: 'Apagar corridas',
+    done: 'Corridas apagadas.',
+  ),
+  _Option(
     scope: ResetScope.equipment,
     icon: Icons.precision_manufacturing_outlined,
     title: 'Apagar máquinas e exercícios',

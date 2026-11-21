@@ -53,12 +53,29 @@ de algum? Troque por outro do mesmo músculo com um toque.
   para você preencher. Cada dia da semana é um treino separado.
 - **Academia pequena?** Dá para tirar do plano a polia dupla ou qualquer
   aparelho que você não quer usar.
+- **Opcional: IA do Google (Gemini), grátis.** Cole uma chave do
+  [Google AI Studio](https://aistudio.google.com/apikey) em *Configurações* e o
+  Gemini passa a escolher os exercícios mais adequados ao seu objetivo, nível e
+  queixas (ex.: "dor no joelho"). Sem chave, o app monta tudo sozinho.
 
 ### Alongamentos de cada dia
 - Uma ficha de alongamentos **só com os músculos que você treina naquele dia**.
 - Aparece antes do treino, no mesmo formato dos exercícios, com cronômetro para
   cada posição.
 - Dá para ligar e desligar, trocar, adicionar e remover.
+
+### Corrida
+- **Iniciar corrida:** cronômetro com **GPS** (distância, ritmo atual e médio, trajeto).
+  A tela fica acesa sozinha durante a corrida.
+- **Registrar corrida:** lance uma que você já fez (distância, tempo, data e tipo).
+- **Treino guiado:** planos como *Do sofá aos 5 km* (9 semanas) e *De 5 km para 10 km*.
+  O app avisa com som e vibração a hora de correr e a de caminhar.
+- **Semana e histórico:** quilômetros da semana, últimas 4 semanas, melhor ritmo e
+  cada corrida com o trajeto. Corrida conta no calendário de constância.
+- Compartilhe a corrida no WhatsApp.
+
+> O GPS do navegador funciona com a tela ligada e o app aberto; o iPhone e alguns
+> Androids interrompem o GPS com a tela bloqueada.
 
 ### Veja como fazer
 - **GIFs animados** mostrando o movimento e os músculos trabalhados.
@@ -115,6 +132,11 @@ Não. Abra e use.
 **Funciona sem internet?**
 Os treinos e seus dados ficam no aparelho. Os GIFs dos exercícios precisam de
 internet para carregar; sem ela, o app mostra fotos e desenhos.
+
+**Preciso da chave do Gemini?**
+Não. Ela é opcional e o plano grátis do Google basta. A chave fica só no seu
+aparelho (não vai para o backup). Se o limite grátis do dia acabar, o app troca
+para outro modelo grátis e, em último caso, volta às próprias regras.
 
 **Posso usar no computador?**
 Sim, em qualquer navegador moderno.
@@ -176,6 +198,7 @@ flutter test
 | Pasta | O que tem |
 |---|---|
 | `domain/training/` | Regras de montagem do treino e dos alongamentos (Dart puro, com testes) |
+| `ai/` | Leitura do objetivo; `ai/gemini/` tem o cliente do Gemini (plano grátis: troca de modelo no limite, retry com backoff, embeddings) |
 | `data/` | Exercícios, equipamentos, GIFs, traduções, armazenamento e backup |
 | `state/` | Estado do app (Cubits) |
 | `ui/features/` | Telas por função: início, academia, plano, treinos, explorar, progresso, ajustes |

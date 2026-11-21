@@ -51,12 +51,36 @@ class GenerationRequest {
 double? _noLoad(String _) => null;
 String? _noGif(Exercise _) => null;
 
+/// Uma vaga preenchida: o escolhido pelas regras e as melhores alternativas
+/// (em ordem de nota, o escolhido primeiro). A IA pode trocar dentro delas.
+class SlotChoice {
+  final Slot slot;
+  final List<Exercise> options;
+  const SlotChoice(this.slot, this.options);
+
+  Exercise get picked => options.first;
+}
+
 /// Treino gerado + o motivo de cada escolha.
 class GeneratedDay {
   final Workout workout;
   final Map<String, String> reasons;
-  const GeneratedDay(this.workout, this.reasons);
+
+  /// Vagas de força com as alternativas (vazio em dias de cardio).
+  final List<SlotChoice> choices;
+
+  /// Alongamentos possíveis por músculo treinado (para a IA escolher).
+  final Map<String, List<Exercise>> stretchOptions;
+  const GeneratedDay(
+    this.workout,
+    this.reasons, [
+    this.choices = const [],
+    this.stretchOptions = const {},
+  ]);
 }
+
+/// Quantas alternativas por vaga ficam disponíveis para a IA.
+const slotOptionCount = 6;
 
 /// Gera um dia de treino a partir de regras (modelo do dia, vagas, pontuação).
 class WorkoutGenerator {
@@ -64,26 +88,36 @@ class WorkoutGenerator {
     final eligible = r.pool.where((e) => isEligible(e, r.profile)).toList();
     final items = <PlanItem>[];
     final reasons = <String, String>{};
+    final choices = <SlotChoice>[];
 
     if (r.focus.isCardio) {
       _addCardio(r, eligible, items, reasons, _cardioCount(r.profile.minutes));
     } else {
-      _addStrength(r, eligible, items, reasons);
+      _addStrength(r, eligible, items, reasons, choices);
       if (r.profile.goal == TrainingGoal.fatLoss) {
         _addCardio(r, eligible, items, reasons, 1, finisher: true);
       }
     }
+    final byId = {for (final e in r.pool) e.id: e};
+    final trained = [for (final i in items) ?byId[i.exerciseId]];
     final workout = Workout(
       '${DateTime.now().microsecondsSinceEpoch}-${r.weekday}',
       '${r.focus.label} - ${weekdayNames[r.weekday - 1]}',
       items,
       day: r.focus.id,
       weekday: r.weekday,
+      source: WorkoutSource.rules,
       stretches: r.profile.stretching
-          ? planStretches(r, reasons)
+          ? planStretches(r, reasons, trained: trained)
           : <PlanItem>[],
     );
-    return GeneratedDay(workout, reasons);
+    return GeneratedDay(
+      workout,
+      reasons,
+      choices,
+      // só os músculos dos exercícios que entraram no treino deste dia
+      stretchCandidates(r, trained),
+    );
   }
 
   int _cardioCount(int minutes) => (minutes ~/ 25).clamp(1, 3);
@@ -93,6 +127,7 @@ class WorkoutGenerator {
     List<Exercise> eligible,
     List<PlanItem> items,
     Map<String, String> reasons,
+    List<SlotChoice> choices,
   ) {
     final pool = eligible.where((e) => !e.isCardio).toList();
     final target = exerciseCountFor(r.profile.minutes);
@@ -101,8 +136,10 @@ class WorkoutGenerator {
 
     for (final slot in buildSlots(r.focus, r.emphasis)) {
       if (chosen.length >= target) break;
-      final e = _pick(r, pool, slot, chosen);
-      if (e == null) continue;
+      final ranked = _rank(r, pool, slot, chosen);
+      if (ranked.isEmpty) continue;
+      final e = ranked.first;
+      choices.add(SlotChoice(slot, ranked.take(slotOptionCount).toList()));
       chosen.add(e);
       roles[e.id] = slot.role;
       reasons[e.id] = _reason(e, slot);
@@ -128,7 +165,8 @@ class WorkoutGenerator {
     }
   }
 
-  Exercise? _pick(
+  /// Candidatos da vaga, do melhor ao pior.
+  List<Exercise> _rank(
     GenerationRequest r,
     List<Exercise> pool,
     Slot slot,
@@ -145,7 +183,7 @@ class WorkoutGenerator {
           )
           .toList();
     }
-    if (candidates.isEmpty) return null;
+    if (candidates.isEmpty) return const [];
     final ctx = ScoreContext(
       profile: r.profile,
       slot: slot,
@@ -155,16 +193,13 @@ class WorkoutGenerator {
       seed: r.seed,
       hasGif: r.hasGif,
     );
-    Exercise? best;
-    var bestScore = double.negativeInfinity;
-    for (final e in candidates) {
-      final s = scoreExercise(e, ctx);
-      if (s > bestScore) {
-        bestScore = s;
-        best = e;
-      }
-    }
-    return best;
+    final scores = {for (final e in candidates) e.id: scoreExercise(e, ctx)};
+    // estável: em empate, mantém a ordem do catálogo (como antes)
+    final order = {for (var i = 0; i < candidates.length; i++) candidates[i].id: i};
+    return candidates..sort((a, b) {
+      final c = scores[b.id]!.compareTo(scores[a.id]!);
+      return c != 0 ? c : order[a.id]!.compareTo(order[b.id]!);
+    });
   }
 
   void _addCardio(

@@ -105,8 +105,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     const bg = Color(0xFF0B0B0C);
     _audit(tester, 'Início', bg);
-    for (final label in ['Treinos', 'Academia', 'Explorar', 'Progresso']) {
-      await tester.tap(find.text(label).last);
+    for (final label in [
+      'Treinos',
+      'Corrida',
+      'Academia',
+      'Explorar',
+      'Progresso',
+    ]) {
+      if (label == 'Explorar') {
+        // no celular, "Explorar" fica no menu e abre como página
+        await tester.tap(find.byTooltip('Menu'));
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.tap(find.text('Explorar exercícios'));
+      } else {
+        await tester.tap(find.text(label).last);
+      }
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));
       _audit(tester, label, bg);
       // rola um pouco para ver mais
@@ -115,6 +130,10 @@ void main() {
         await tester.drag(list.first, const Offset(0, -700));
         await tester.pump(const Duration(milliseconds: 200));
         _audit(tester, '$label (rolada)', bg);
+      }
+      if (label == 'Explorar') {
+        await tester.pageBack();
+        await tester.pump(const Duration(milliseconds: 500));
       }
     }
     await tester.tap(find.text('Treinos').last);

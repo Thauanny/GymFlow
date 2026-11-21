@@ -13,6 +13,12 @@ import 'catalog_cubit.dart';
 const _equipKey = 'equip2';
 const _dumbbellKey = 'dumbbells';
 
+/// Cartões novos que tiraram exercícios de um cartão que já existia
+/// (novo → antigo). Quem tinha o antigo marcado ganha o novo UMA vez; a marca
+/// fica na própria lista salva (assim backups antigos também migram).
+const equipSplits = {'m_lat_row': 'c_back'};
+const _splitMark = '#split:';
+
 /// `equipment` é a seleção em edição; `saved` é a última confirmada.
 class EquipmentState {
   final Set<String> equipment, saved;
@@ -114,6 +120,12 @@ class EquipmentCubit extends Cubit<EquipmentState> {
       if (stored.contains('dumbbell'))
         ...equipItems.where((i) => i.dbEquip == 'dumbbell').map((i) => i.id),
     };
+    for (final e in equipSplits.entries) {
+      if (equipment.contains(e.value) &&
+          !stored.contains('$_splitMark${e.key}')) {
+        equipment.add(e.key);
+      }
+    }
     final dumbbells = _store.readIntSet(_dumbbellKey);
     emit(
       state.copyWith(
@@ -191,7 +203,10 @@ class EquipmentCubit extends Cubit<EquipmentState> {
 
   /// Confirma a seleção e grava no armazenamento local.
   void save() {
-    _store.setStringList(_equipKey, state.equipment.toList());
+    _store.setStringList(_equipKey, [
+      ...state.equipment,
+      for (final id in equipSplits.keys) '$_splitMark$id',
+    ]);
     _store.writeIntSet(_dumbbellKey, state.dumbbells);
     emit(
       state.copyWith(

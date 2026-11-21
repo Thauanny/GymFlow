@@ -18,6 +18,8 @@ const backupKeys = [
   'day_settings',
   'avoid_items',
   'evolution_cycle',
+  'runs',
+  'run_plan',
   'theme_mode',
 ];
 
@@ -84,6 +86,7 @@ class BackupService {
     'logs',
     'weights',
     'loads',
+    'runs',
   ];
 
   bool get _hasData => _valuableKeys.any((k) {

@@ -19,12 +19,35 @@ Future<void> showSubstitutes(
   required int index,
   required Exercise current,
   bool stretch = false,
+}) async {
+  final planner = context.read<PlannerCubit>();
+  final picked = await pickSubstitute(
+    context,
+    current: current,
+    stretch: stretch,
+  );
+  if (picked == null) return;
+  stretch
+      ? planner.swapStretch(day, index, picked)
+      : planner.swapExercise(day, index, picked);
+}
+
+/// Abre a lista de trocas e devolve o exercício escolhido (null se fechar).
+/// [exclude] são os que já estão no treino e não devem aparecer de novo.
+Future<Exercise?> pickSubstitute(
+  BuildContext context, {
+  required Exercise current,
+  bool stretch = false,
+  Set<String>? exclude,
 }) {
   final planner = context.read<PlannerCubit>();
   final options = stretch
-      ? SubstituteOptions(const [], planner.stretchSubstitutesFor(current))
-      : planner.substituteOptionsFor(current);
-  return showModalBottomSheet<void>(
+      ? SubstituteOptions(
+          const [],
+          planner.stretchSubstitutesFor(current, exclude: exclude),
+        )
+      : planner.substituteOptionsFor(current, exclude: exclude);
+  return showModalBottomSheet<Exercise>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -32,12 +55,7 @@ Future<void> showSubstitutes(
       current: current,
       options: options,
       flat: stretch,
-      onPick: (e) {
-        stretch
-            ? planner.swapStretch(day, index, e)
-            : planner.swapExercise(day, index, e);
-        Navigator.pop(ctx);
-      },
+      onPick: (e) => Navigator.pop(ctx, e),
     ),
   );
 }

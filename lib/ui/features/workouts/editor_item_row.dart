@@ -18,6 +18,9 @@ class EditorItemRow extends StatelessWidget {
   /// Alongamento: as repetições são os segundos de cada posição.
   final bool stretch;
 
+  /// Trocar por outro do mesmo movimento/músculo (some se for null).
+  final VoidCallback? onSwap;
+
   const EditorItemRow({
     required this.index,
     required this.exercise,
@@ -25,6 +28,7 @@ class EditorItemRow extends StatelessWidget {
     required this.onRemove,
     required this.onChanged,
     this.stretch = false,
+    this.onSwap,
     super.key,
   });
 
@@ -68,6 +72,12 @@ class EditorItemRow extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (onSwap != null)
+                  IconButton(
+                    tooltip: 'Trocar exercício',
+                    icon: Icon(Icons.swap_horiz_rounded, color: p.accent),
+                    onPressed: onSwap,
+                  ),
                 IconButton(
                   tooltip: 'Remover',
                   icon: const Icon(Icons.delete_outline_rounded),

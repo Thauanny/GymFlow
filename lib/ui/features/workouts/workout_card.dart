@@ -10,6 +10,7 @@ import '../../widgets/dialogs.dart';
 import 'share_sheet.dart';
 import 'workout_editor_page.dart';
 import 'workout_ticket_page.dart';
+import '../../widgets/source_tag.dart';
 
 class WorkoutCard extends StatelessWidget {
   final Workout workout;
@@ -54,9 +55,17 @@ class WorkoutCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        w.focus.label.toUpperCase(),
-                        style: AppText.display(30),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            w.focus.label.toUpperCase(),
+                            style: AppText.display(30),
+                          ),
+                          SourceTag(w.source),
+                        ],
                       ),
                       Text(
                         '${w.items.length} exercícios · ~${w.estimatedMinutes} min'

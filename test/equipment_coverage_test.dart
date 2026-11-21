@@ -72,4 +72,95 @@ void main() {
       );
     },
   );
+
+  group('puxador e remada baixa (polia)', () {
+    Future<Map<String, String?>> owners(List<String> names) async {
+      final d = await deps();
+      return {
+        for (final n in names)
+          n: itemForExercise(
+            d.catalog.state.exercises.firstWhere((e) => e.name == n),
+          )?.id,
+      };
+    }
+
+    test('puxadas e remadas sentadas ficam no cartão da estação', () async {
+      final o = await owners([
+        'Wide-Grip Lat Pulldown',
+        'Close-Grip Front Lat Pulldown',
+        'V-Bar Pulldown',
+        'Underhand Cable Pulldowns',
+        'Seated Cable Rows',
+        'cable seated wide-grip row',
+        'cable reverse-grip straight back seated high row',
+      ]);
+      expect(o.values.toSet(), {'m_lat_row'}, reason: '$o');
+    });
+
+    test(
+      'crossover, em pé, ajoelhado e braço estendido continuam na polia',
+      () async {
+        final o = await owners([
+          'Straight-Arm Pulldown',
+          'Rope Straight-Arm Pulldown',
+          'Cable Crossover Lateral Pulldown',
+          'Kneeling High Pulley Row',
+          'cable standing row (v-bar)',
+        ]);
+        expect(o.values.toSet(), {'c_back'}, reason: '$o');
+        // "pulldown" de bíceps não vira costas
+        final b = await owners(['cable standing pulldown (with rope)']);
+        expect(b.values.single, 'c_biceps');
+      },
+    );
+
+    test('quem tinha "Costas na polia" ganha o cartão novo uma vez', () async {
+      SharedPreferences.setMockInitialValues({
+        'flutter.equip2': ['c_back'],
+      });
+      final d = await AppDependencies.create();
+      expect(d.equipment.state.saved, containsAll(['c_back', 'm_lat_row']));
+      // desmarcou e salvou: não volta sozinho ao reabrir
+      d.equipment.setAll({'c_back'});
+      d.equipment.save();
+      d.equipment.load();
+      expect(d.equipment.state.saved, {'c_back'});
+    });
+
+    test('backup antigo (ids de antes do agrupamento) também migra', () async {
+      SharedPreferences.setMockInitialValues({
+        'flutter.equip2': ['c_pull', 'c_row'],
+      });
+      final d = await AppDependencies.create();
+      expect(d.equipment.state.saved, {'c_back', 'm_lat_row'});
+    });
+  });
+
+  test(
+    'revisão visual: cada exercício no aparelho que o GIF/foto mostra',
+    () async {
+      final d = await deps();
+      String? owner(String name) => itemForExercise(
+        d.catalog.state.exercises.firstWhere((e) => e.name == name),
+      )?.id;
+      const expected = {
+        // estação sentada (puxador + remada baixa)
+        'Wide-Grip Lat Pulldown': 'm_lat_row',
+        'One Arm Lat Pulldown': 'm_lat_row',
+        'cable rope crossover seated row': 'm_lat_row',
+        'cable upper row': 'm_lat_row',
+        // puxada entre as duas polias do crossover
+        'Full Range-Of-Motion Lat Pulldown': 'c_back',
+        'sled 45° leg wide press': 'm_legpress',
+        'Machine Bent-Over Row With V-Bar': 'm_tbar',
+        // com ajuda de parceiro: não é a máquina assistida
+        'assisted lying calves stretch': 'bw_stretch',
+        'assisted sit-up': 'bw_core',
+        'Lying Windshield Wipers': 'bw_core',
+        'assisted pull-up': 'm_assist',
+        'assisted triceps dip (kneeling)': 'm_assist',
+      };
+      expect({for (final n in expected.keys) n: owner(n)}, expected);
+    },
+  );
 }

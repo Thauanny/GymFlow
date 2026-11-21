@@ -1,5 +1,13 @@
 import 'equip_item.dart';
 
+/// Puxadas e remadas SENTADO na polia. Ficam de fora as feitas em pé,
+/// ajoelhado, com braço estendido e a puxada no crossover ("full range" e
+/// "crossover ... pulldown"): essas são "Costas na polia".
+const latRowPattern =
+    r'^(?!.*(straight-arm|straight arm|standing|kneeling|full range))'
+    r'(?!.*crossover.*pull-?down)'
+    r'.*(pull-?down|seated.*row|elevated cable row|upper row)';
+
 const machineItems = <EquipItem>[
   EquipItem(
     'm_smith',
@@ -11,12 +19,25 @@ const machineItems = <EquipItem>[
     'plate',
     pattern: r'smith',
   ),
+  // Estação de polia com banco: puxada no alto e remada sentada embaixo.
+  // Tem cartão próprio por ser um dos aparelhos mais comuns da academia.
+  EquipItem(
+    'm_lat_row',
+    'Puxador e remada baixa (polia)',
+    'cable',
+    'machine',
+    'Puxada aberta, fechada, triângulo e remada sentada',
+    'Wide-Grip_Lat_Pulldown',
+    'stack',
+    regions: {'back'},
+    pattern: latRowPattern,
+  ),
   EquipItem(
     'm_assist',
     'Máquina assistida (barra e paralelas)',
     'machine',
     'machine',
-    'Barra fixa, mergulho e alongamentos assistidos',
+    'Barra fixa e paralelas com contrapeso',
     'Pullups',
     'stack',
     pattern: r'assisted',
@@ -49,7 +70,7 @@ const machineItems = <EquipItem>[
     'Pernas e glúteos',
     'Leg_Press',
     'plate',
-    pattern: r'leg press|lunge sprint',
+    pattern: r'leg press|leg wide press|lunge sprint',
   ),
   EquipItem(
     'm_hack',
@@ -179,7 +200,7 @@ const machineItems = <EquipItem>[
     'Costas',
     'Lying_T-Bar_Row',
     'stack',
-    pattern: r't[- ]?bar',
+    pattern: r't[- ]?bar|bent-over row',
   ),
   EquipItem(
     'm_row',

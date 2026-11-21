@@ -40,8 +40,14 @@ class GifCatalog {
       for (final equip in equipmentLabels.keys) {
         final list = await _read('alts/${equip.replaceAll(' ', '_')}') as List;
         for (final a in list) {
+          final name = a[0] as String;
           alts.add(
-            Alt(a[0] as String, '$gifBase${a[1]}.gif', equip, a[2] as String),
+            Alt(
+              name,
+              '$gifBase${a[1]}.gif',
+              partnerAssisted(name, equip) ? 'body only' : equip,
+              a[2] as String,
+            ),
           );
         }
       }
@@ -176,17 +182,17 @@ class GifCatalog {
     "kneeling single-arm high pulley row":
         "cable single-arm straight back high row (kneeling)",
     "leg press": "sled 45° leg press",
+    // a foto da base é na máquina (o nome sozinho casaria com o de peso corporal)
+    "standing calf raises": "machine standing calf raise",
     "lying cable curl": "cable lying biceps curl",
     "lying close-grip barbell triceps extension behind the head":
         "barbell lying close-grip triceps extension",
     "lying close-grip bar curl on high pulley": "cable lying close-grip curl",
-    "lying t-bar row": "machine t bar row",
     "machine bench press": "machine chest press",
     "machine shoulder (military) press": "machine shoulder press",
     "one-arm high-pulley cable side bends": "cable side bend",
     "one-arm side laterals": "dumbbell single-arm lateral raise",
     "one leg barbell squat": "barbell single-leg squat",
-    "one arm lat pulldown": "cable single-arm pulldown",
     "pull through": "cable pull through (with rope)",
     "reverse grip triceps pushdown": "cable reverse-grip pushdown",
     "reverse machine flyes": "machine seated reverse fly",
@@ -207,7 +213,8 @@ class GifCatalog {
         "cable pushdown (with rope attachment)",
     "two-arm dumbbell preacher curl": "dumbbell preacher curl",
     "v-bar pulldown": "cable lateral pulldown with v-bar",
-    "wide-grip lat pulldown": "cable lat pulldown full range of motion",
+    // sentado na estação, barra aberta (o "full range" é no crossover)
+    "wide-grip lat pulldown": "cable pulldown (pro lat bar)",
     "wide-grip pulldown behind the neck":
         "cable wide-grip rear pulldown behind neck",
     "wide stance barbell squat": "barbell wide squat",
@@ -251,4 +258,15 @@ class GifCatalog {
     'sled': {'machine'},
     'exercise': {'exercise ball'},
   };
+}
+
+/// O índice de GIFs chama de "assisted" tanto a máquina assistida (barra fixa
+/// e paralelas) quanto exercícios com AJUDA DE PARCEIRO (alongamentos,
+/// abdominais, tríceps com toalha). Esses últimos são peso corporal.
+bool partnerAssisted(String name, String equip) {
+  if (equip != 'machine') return false;
+  final n = name.toLowerCase();
+  if (n.contains('windshield')) return true;
+  return n.startsWith('assisted') &&
+      !RegExp(r'pull-?up|chin-?up|\bdip\b').hasMatch(n);
 }

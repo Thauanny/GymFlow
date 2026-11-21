@@ -7,6 +7,7 @@ enum ResetScope {
   progress,
   workoutsAndProgress,
   weight,
+  runs,
   equipment,
   all,
 }
@@ -25,6 +26,9 @@ const _progressKeys = ['logs', 'loads'];
 
 const _weightKeys = ['weights'];
 
+/// Corridas registradas e o plano de corrida.
+const _runKeys = ['runs', 'run_plan'];
+
 /// Equipamentos, halteres e aparelhos a evitar.
 const _equipmentKeys = ['equip2', 'dumbbells', 'avoid_items'];
 
@@ -41,6 +45,7 @@ class DataResetService {
       ResetScope.progress => _progressKeys,
       ResetScope.workoutsAndProgress => [..._workoutKeys, ..._progressKeys],
       ResetScope.weight => _weightKeys,
+      ResetScope.runs => _runKeys,
       ResetScope.equipment => _equipmentKeys,
       ResetScope.all => backupKeys,
     };

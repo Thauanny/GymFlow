@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart' as http;
 
+import '../ai/gemini/gemini_settings.dart';
 import '../ai/relevance_ranker.dart';
 import '../ai/semantic_ranker_factory.dart';
 import '../data/alternatives_service.dart';
@@ -19,6 +21,7 @@ import '../domain/training/plan_evolver.dart';
 import 'plan_actions.dart';
 import 'planner_cubit.dart';
 import 'progress_cubit.dart';
+import 'runs_cubit.dart';
 import 'theme_cubit.dart';
 import 'workouts_cubit.dart';
 
@@ -34,8 +37,10 @@ class AppDependencies {
   final EquipmentCubit equipment;
   final WorkoutsCubit workouts;
   final ProgressCubit progress;
+  final RunsCubit runs;
   final PlannerCubit planner;
   final ThemeCubit theme;
+  final GeminiSettingsCubit gemini;
   final NavCubit nav = NavCubit();
 
   AppDependencies._({
@@ -49,11 +54,14 @@ class AppDependencies {
     required this.equipment,
     required this.workouts,
     required this.progress,
+    required this.runs,
     required this.planner,
     required this.theme,
+    required this.gemini,
   });
 
-  static Future<AppDependencies> create() async {
+  /// [geminiHttp]: cliente HTTP do Gemini (os testes passam um falso).
+  static Future<AppDependencies> create({http.Client? geminiHttp}) async {
     // toda gravação de dados do app conta como alteração sem backup
     BackupService? backupRef;
     final store = ChangeTrackingStore(
@@ -66,6 +74,8 @@ class AppDependencies {
     final equipment = EquipmentCubit(store, catalog);
     final workouts = WorkoutsCubit(store);
     final progress = ProgressCubit(store);
+    final runs = RunsCubit(store, progress);
+    final gemini = GeminiSettingsCubit(store, httpClient: geminiHttp);
     final planner = PlannerCubit(
       store,
       equipment,
@@ -75,6 +85,7 @@ class AppDependencies {
       WorkoutGenerator(),
       KeywordRanker(),
       createSemanticRanker(),
+      gemini: gemini.client,
     );
     final theme = ThemeCubit(store);
     // depois de importar ou apagar dados, recarrega o estado do armazenamento
@@ -82,6 +93,7 @@ class AppDependencies {
       equipment.load();
       workouts.load();
       progress.load();
+      runs.load();
       planner.load();
       theme.load();
     }
@@ -96,6 +108,7 @@ class AppDependencies {
       equipment: equipment,
       workouts: workouts,
       progress: progress,
+      runs: runs,
       planner: planner,
       planActions: PlanActions(
         store,
@@ -106,6 +119,7 @@ class AppDependencies {
         PlanEvolver(),
       ),
       theme: theme,
+      gemini: gemini,
       backup: backup,
       dataReset: DataResetService(store, reload),
     );
@@ -123,8 +137,10 @@ class AppDependencies {
     equipment.load();
     workouts.load();
     progress.load();
+    runs.load();
     planner.load();
     theme.load();
+    gemini.load();
   }
 
   /// Provê serviços e Blocs para [child].
@@ -142,8 +158,10 @@ class AppDependencies {
         BlocProvider.value(value: equipment),
         BlocProvider.value(value: workouts),
         BlocProvider.value(value: progress),
+        BlocProvider.value(value: runs),
         BlocProvider.value(value: planner),
         BlocProvider.value(value: theme),
+        BlocProvider.value(value: gemini),
         BlocProvider.value(value: nav),
       ],
       child: child,

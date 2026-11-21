@@ -55,7 +55,11 @@ bool _matchesByPattern(EquipItem it, Exercise e) {
     return false;
   }
   final regions = it.regions;
-  if (regions != null) return regions.contains(regionOf(e));
+  if (regions != null) {
+    // com padrão também, os dois precisam bater (ex.: só puxadas de costas)
+    return regions.contains(regionOf(e)) &&
+        (it.pattern == null || _patternMatches(it, e.name));
+  }
   if (it.pattern == null && !it.rest) return true;
   if (it.pattern != null) return _patternMatches(it, e.name);
   // "rest": o que nenhum item específico do mesmo grupo cobre.

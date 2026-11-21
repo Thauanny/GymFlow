@@ -38,6 +38,7 @@ const _upperIds = {
   'm_arm',
   'm_tricep',
   'm_pulldown',
+  'm_lat_row',
   'm_assist',
   'c_chest',
   'c_back',

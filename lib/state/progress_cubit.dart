@@ -76,6 +76,25 @@ class ProgressCubit extends Cubit<ProgressState> {
     emit(ProgressState(logs: logs, weights: state.weights, loads: loads));
   }
 
+  /// Registra uma atividade que não é treino de ficha (ex.: corrida), para
+  /// entrar no calendário de constância e na sequência de dias.
+  void logActivity(DateTime date, String name, int minutes) {
+    final logs = [LogEntry(date, name, 0, minutes), ...state.logs];
+    _store.writeList(_logsKey, logs.map((e) => e.toJson()));
+    emit(ProgressState(logs: logs, weights: state.weights, loads: state.loads));
+  }
+
+  /// Desfaz [logActivity] (ao apagar a corrida).
+  void removeActivity(DateTime date, String name) {
+    final i = state.logs.indexWhere(
+      (l) => l.workoutName == name && l.date == date,
+    );
+    if (i < 0) return;
+    final logs = [...state.logs]..removeAt(i);
+    _store.writeList(_logsKey, logs.map((e) => e.toJson()));
+    emit(ProgressState(logs: logs, weights: state.weights, loads: state.loads));
+  }
+
   void addWeight(double kg) {
     final weights = [...state.weights, WeightEntry(DateTime.now(), kg)];
     _store.writeList(_weightsKey, weights.map((e) => e.toJson()));

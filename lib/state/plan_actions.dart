@@ -1,3 +1,4 @@
+import '../ai/gemini_curator.dart';
 import '../data/storage/key_value_store.dart';
 import '../domain/training/plan_evolver.dart';
 import '../domain/training/split_planner.dart';
@@ -74,6 +75,7 @@ class PlanActions {
     final pool = _planner.pool;
     if (days.isEmpty || pool.isEmpty) return null;
     await Future<void>.delayed(const Duration(milliseconds: 900));
+    _planner.resetAiIssue();
     final scores = await _planner.relevance(pool);
 
     final ws = _workouts.state;
@@ -83,19 +85,22 @@ class PlanActions {
     };
     final seed = DateTime.now().millisecondsSinceEpoch % 100000;
     final removed = [for (final d in days) ...ws.forWeekday(d)];
-    final added = <Workout>[];
+    final generated = <CurateInput>[];
     for (final d in days) {
       final focusId = ws.forWeekday(d).firstOrNull?.day ?? split[d] ?? 'full';
+      final focus = focusById(focusId);
       final g = _planner.buildDay(
         day: d,
-        focus: focusById(focusId),
+        focus: focus,
         avoid: avoid,
         relevance: scores,
         seed: seed + d,
       );
       avoid.addAll(g.workout.items.map((i) => i.exerciseId));
-      added.add(g.workout);
+      generated.add(CurateInput(d, focus, g));
     }
+    final curated = await _planner.curate(generated);
+    final added = [for (final d in days) curated[d]!.workout];
     final archiveId = _workouts.apply(
       remove: removed,
       add: added,

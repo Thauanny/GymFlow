@@ -5,6 +5,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text.dart';
 import '../features/settings/contact_sheet.dart';
 import '../features/settings/settings_page.dart';
+import 'nav_destinations.dart';
 
 /// Menu sanduíche: configurações e contato.
 class AppDrawer extends StatelessWidget {
@@ -45,6 +46,11 @@ class AppDrawer extends StatelessWidget {
               ),
             ),
             const Divider(),
+            _Item(
+              icon: Icons.explore_rounded,
+              label: 'Explorar exercícios',
+              onTap: () => _go(context, openExplore),
+            ),
             _Item(
               icon: Icons.settings_rounded,
               label: 'Configurações',

@@ -3,6 +3,7 @@ import 'package:gymflow/data/equipment/equipment_catalog.dart';
 import 'package:gymflow/data/equipment/equipment_gif.dart';
 import 'package:gymflow/data/equipment/equipment_matcher.dart';
 import 'package:gymflow/data/gif_catalog.dart';
+import 'package:gymflow/models/exercise.dart';
 
 import 'support/exercise_fixtures.dart';
 
@@ -50,5 +51,25 @@ void main() {
       if (!exercises.any((e) => itemMatches(it, e))) continue;
       expect(gifs.itemGif(it.id), isNotNull, reason: it.id);
     }
+  });
+
+  test('revisão visual: GIFs que mostravam outro aparelho', () async {
+    final (gifs, exercises) = await setup();
+    String? gif(String name) => gifs.gifFor(
+      exercises.cast<Exercise>().firstWhere((e) => e.name == name),
+    );
+    // era o GIF do crossover; a foto da base é a estação sentada
+    expect(gif('Wide-Grip Lat Pulldown'), endsWith('/qdRxqCj.gif'));
+    // era panturrilha sem máquina
+    expect(gif('Standing Calf Raises'), endsWith('/ykUOVze.gif'));
+    // sem GIF fiel: ficam com as fotos da base (em pé na torre / remada em pé)
+    expect(gif('One Arm Lat Pulldown'), isNull);
+    expect(gif('Lying T-Bar Row'), isNull);
+    expect(partnerAssisted('assisted lying glutes stretch', 'machine'), isTrue);
+    expect(partnerAssisted('assisted pull-up', 'machine'), isFalse);
+    expect(
+      partnerAssisted('assisted chest dip (kneeling)', 'machine'),
+      isFalse,
+    );
   });
 }

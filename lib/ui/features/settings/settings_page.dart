@@ -9,6 +9,7 @@ import '../../widgets/section_title.dart';
 import 'contact_sheet.dart';
 import 'data_backup_card.dart';
 import 'data_reset_card.dart';
+import 'gemini_card.dart';
 
 /// Com [toBackup], abre já rolado até "Seus dados" (exportar/importar backup).
 Future<void> openSettings(BuildContext context, {bool toBackup = false}) =>
@@ -16,7 +17,7 @@ Future<void> openSettings(BuildContext context, {bool toBackup = false}) =>
       MaterialPageRoute(builder: (_) => SettingsPage(scrollToBackup: toBackup)),
     );
 
-/// Configurações: aparência, seus dados (backup e apagar) e contato.
+/// Configurações: aparência, IA (Gemini), seus dados (backup e apagar) e contato.
 class SettingsPage extends StatefulWidget {
   final bool scrollToBackup;
   const SettingsPage({this.scrollToBackup = false, super.key});
@@ -53,7 +54,7 @@ class _SettingsPageState extends State<SettingsPage> {
       appBar: AppBar(),
       body: PageBody(
         title: 'Configurações',
-        subtitle: 'Aparência, seus dados e contato.',
+        subtitle: 'Aparência, seus dados, inteligência artificial e contato.',
         children: [
           const SectionTitle('Aparência'),
           AppCard(
@@ -86,6 +87,8 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const SectionTitle('Apagar dados'),
           const DataResetCard(),
+          const SectionTitle('Inteligência artificial'),
+          const GeminiCard(),
           const SectionTitle('Contato'),
           AppCard(
             onTap: () => showContactSheet(context),

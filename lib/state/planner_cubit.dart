@@ -1,5 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../ai/gemini/gemini_client.dart';
+import '../ai/gemini/gemini_errors.dart';
+import '../ai/gemini_curator.dart';
+import '../ai/gemini_ranker.dart';
 import '../ai/goal_text.dart';
 import '../ai/relevance_ranker.dart';
 import '../data/equipment/equipment_matcher.dart';
@@ -38,7 +42,13 @@ class PlannerCubit extends Cubit<PlannerState> {
   final GifCatalog _gifs;
   final WorkoutGenerator _generator;
   final RelevanceRanker _keyword, _semantic;
+
+  /// Cliente do Gemini quando a IA do Google está ligada (nulo = desligada).
+  final GeminiClient? Function() _gemini;
   int _round = 0;
+
+  /// Último problema com o Gemini nesta geração (nulo = deu tudo certo).
+  String? _aiIssue;
 
   PlannerCubit(
     this._store,
@@ -48,8 +58,27 @@ class PlannerCubit extends Cubit<PlannerState> {
     this._gifs,
     this._generator,
     this._keyword,
-    this._semantic,
-  ) : super(const PlannerState());
+    this._semantic, {
+    GeminiClient? Function()? gemini,
+  }) : _gemini = gemini ?? _noGemini,
+       super(const PlannerState());
+
+  static GeminiClient? _noGemini() => null;
+
+  /// A IA do Google (Gemini) está ligada nas configurações?
+  bool get geminiOn => _gemini() != null;
+
+  GeminiClient? _client;
+  late final GeminiRanker _geminiRanker = GeminiRanker(
+    () => _client!,
+    _store,
+    fallback: _keyword,
+    onFallback: (e) => _aiIssue = _issue(e),
+  );
+
+  static String _issue(Object e) => e is GeminiException
+      ? e.message
+      : 'Gemini indisponível agora; usei as regras do app.';
 
   List<int> get days => _workouts.state.sortedDays;
 
@@ -143,8 +172,10 @@ class PlannerCubit extends Cubit<PlannerState> {
   List<Exercise> get stretchPool => _equipment.stretches;
 
   /// Alongamentos para um treino que já existe (ex.: criado antes do recurso).
+  /// Segue os músculos dos exercícios desse treino.
   List<PlanItem> stretchesFor(Workout w) {
     final reasons = <String, String>{};
+    final byId = {for (final e in _equipment.state.available) e.id: e};
     return planStretches(
       GenerationRequest(
         profile: state.profile,
@@ -158,16 +189,22 @@ class PlannerCubit extends Cubit<PlannerState> {
         hasGif: (e) => _gifs.gifFor(e) != null,
       ),
       reasons,
+      trained: [for (final i in w.items) ?byId[i.exerciseId]],
     );
   }
 
   /// Trocas para um alongamento: mesmo músculo, sem repetir os do plano nem
   /// a mesma imagem.
-  List<Exercise> stretchSubstitutesFor(Exercise current) {
-    final used = {
-      for (final d in state.drafts.values)
-        ...d.workout.stretches.map((i) => i.exerciseId),
-    };
+  List<Exercise> stretchSubstitutesFor(
+    Exercise current, {
+    Set<String>? exclude,
+  }) {
+    final used =
+        exclude ??
+        {
+          for (final d in state.drafts.values)
+            ...d.workout.stretches.map((i) => i.exerciseId),
+        };
     final gifs = {
       for (final id in used)
         _gifs.gifFor(
@@ -239,6 +276,15 @@ class PlannerCubit extends Cubit<PlannerState> {
   Future<Map<String, double>> relevance(List<Exercise> pool) async {
     final text = state.profile.goalText.trim();
     if (text.isEmpty) return {};
+    _client = _gemini();
+    if (_client != null) {
+      emit(state.copyWith(status: 'Entendendo seu objetivo com o Gemini...'));
+      return _geminiRanker.scores(
+        text,
+        pool,
+        onProgress: (p) => emit(state.copyWith(progress: p)),
+      );
+    }
     emit(
       state.copyWith(
         status: state.useSemantic
@@ -285,6 +331,45 @@ class PlannerCubit extends Cubit<PlannerState> {
     );
   }
 
+  /// Revisão dos dias gerados pelo Gemini: escolhe, entre as alternativas de
+  /// cada vaga, o melhor exercício para o aluno. Sem IA (ou se ela falhar),
+  /// devolve os dias como vieram das regras.
+  Future<Map<int, GeneratedDay>> curate(List<CurateInput> days) async {
+    final original = {for (final d in days) d.weekday: d.day};
+    final client = _gemini();
+    if (client == null || days.every((d) => d.day.choices.isEmpty)) {
+      return original;
+    }
+    emit(state.copyWith(status: 'Gemini revisando os exercícios...'));
+    try {
+      final res = await GeminiCurator(client).curate(state.profile, days);
+      return {
+        for (final d in days)
+          d.weekday: applyCuration(d.day, res[d.weekday], _progress.lastLoad)
+            // só os dias que o Gemini revisou (cardio não tem o que escolher)
+            ..workout.source = res.containsKey(d.weekday)
+                ? WorkoutSource.gemini
+                : WorkoutSource.rules,
+      };
+    } catch (e) {
+      _aiIssue = _issue(e);
+      return original;
+    }
+  }
+
+  /// Mensagem final da geração (com aviso se o Gemini falhou).
+  String doneStatus(Map<String, double> scores) {
+    if (geminiOn) {
+      return _aiIssue == null ? 'Plano montado com o Gemini' : _aiIssue!;
+    }
+    return scores.isNotEmpty && state.useSemantic
+        ? 'Plano gerado com IA semântica'
+        : 'Plano gerado';
+  }
+
+  /// Zera o aviso de falha do Gemini antes de uma nova geração.
+  void resetAiIssue() => _aiIssue = null;
+
   Future<void> generateWeek() => _generate(days);
   Future<void> generateDay(int d) => _generate([d]);
 
@@ -311,13 +396,16 @@ class PlannerCubit extends Cubit<PlannerState> {
     // A geração é quase instantânea; a pausa deixa o carregamento visível.
     await Future<void>.delayed(const Duration(milliseconds: 900));
     try {
+      _aiIssue = null;
       final scores = await relevance(pool);
       final drafts = {...state.drafts};
+      final generated = <CurateInput>[];
       _round++;
       for (final d in target) {
+        final focus = focusById(state.focusFor(d));
         final g = buildDay(
           day: d,
-          focus: focusById(state.focusFor(d)),
+          focus: focus,
           // evita repetir os outros dias e a versão anterior deste dia
           avoid: {
             for (final o in drafts.values)
@@ -327,15 +415,12 @@ class PlannerCubit extends Cubit<PlannerState> {
           seed: _round * 7919 + d,
         );
         drafts[d] = DayDraft(g.workout, g.reasons);
+        generated.add(CurateInput(d, focus, g));
       }
-      emit(
-        state.copyWith(
-          drafts: drafts,
-          status: scores.isNotEmpty && state.useSemantic
-              ? 'Plano gerado com IA semântica'
-              : 'Plano gerado',
-        ),
-      );
+      for (final e in (await curate(generated)).entries) {
+        drafts[e.key] = DayDraft(e.value.workout, e.value.reasons);
+      }
+      emit(state.copyWith(drafts: drafts, status: doneStatus(scores)));
     } finally {
       emit(state.copyWith(busy: false));
     }
@@ -357,11 +442,16 @@ class PlannerCubit extends Cubit<PlannerState> {
   }
 
   /// Todas as trocas possíveis para [current], agrupadas (sem corte).
-  SubstituteOptions substituteOptionsFor(Exercise current) {
-    final used = {
-      for (final d in state.drafts.values)
-        ...d.workout.items.map((i) => i.exerciseId),
-    };
+  SubstituteOptions substituteOptionsFor(
+    Exercise current, {
+    Set<String>? exclude,
+  }) {
+    final used =
+        exclude ??
+        {
+          for (final d in state.drafts.values)
+            ...d.workout.items.map((i) => i.exerciseId),
+        };
     return substituteOptions(
       current: current,
       pool: pool,

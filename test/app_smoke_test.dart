@@ -68,6 +68,14 @@ Future<void> _pumpUi(WidgetTester t) async {
 /// Toca numa aba: em tela larga ela fica no topo (antes do conteúdo na árvore),
 /// no celular fica embaixo (depois do conteúdo).
 Future<void> _tapTab(WidgetTester t, String label, double width) async {
+  // No celular "Explorar" não está na barra de baixo: fica no menu.
+  if (label == 'Explorar' && width < 960) {
+    await t.tap(find.byTooltip('Menu'));
+    await _pumpUi(t);
+    await t.tap(find.text('Explorar exercícios'));
+    await _pumpUi(t);
+    return;
+  }
   final f = find.text(label);
   await t.tap(width >= 960 ? f.first : f.last);
   await t.pump(const Duration(milliseconds: 300));
@@ -126,6 +134,7 @@ void main() {
 
         for (final label in [
           'Treinos',
+          'Corrida',
           'Academia',
           'Explorar',
           'Progresso',
@@ -135,6 +144,11 @@ void main() {
           _noErrors(tester, 'aba $label');
           await _scrollThrough(tester);
           _noErrors(tester, 'aba $label (rolada)');
+          // Explorar abre como página no celular: volta para a barra
+          if (label == 'Explorar' && size.width < 960) {
+            await tester.pageBack();
+            await _pumpUi(tester);
+          }
         }
 
         // menu sanduíche: configurações (aparência + backup) e contato

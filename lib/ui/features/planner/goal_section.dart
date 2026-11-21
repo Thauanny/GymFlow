@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../ai/gemini/gemini_settings.dart';
 import '../../../ai/goal_text.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text.dart';
@@ -42,6 +43,7 @@ class _GoalSectionState extends State<GoalSection> {
     final profile = planner.state.profile;
     final p = context.pal;
     final detected = musclesFromText(profile.goalText);
+    final gemini = context.watch<GeminiSettingsCubit>().state.active;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -102,7 +104,7 @@ class _GoalSectionState extends State<GoalSection> {
               planner.updateProfile(profile.copyWith(goalText: v)),
           decoration: const InputDecoration(
             hintText:
-                'Opcional: "fortalecer glúteos e costas", "definir abdômen"...',
+                'Opcional: "fortalecer glúteos e costas", "dor no joelho"...',
             prefixIcon: Icon(Icons.edit_note_rounded),
           ),
         ),
@@ -118,7 +120,23 @@ class _GoalSectionState extends State<GoalSection> {
               ),
             ),
           ),
-        if (profile.goalText.trim().isNotEmpty)
+        if (gemini)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(
+              children: [
+                Icon(Icons.auto_awesome_rounded, size: 16, color: p.highlight),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Gemini ligado: ele lê seu objetivo e escolhe os exercícios.',
+                    style: TextStyle(fontSize: 12.5, color: p.muted),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else if (profile.goalText.trim().isNotEmpty)
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: planner.state.useSemantic,

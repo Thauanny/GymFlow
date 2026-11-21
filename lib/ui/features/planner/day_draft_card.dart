@@ -17,6 +17,7 @@ import '../exercise/exercise_dialog.dart';
 import '../../../models/workout.dart';
 import '../workouts/exercise_picker_sheet.dart';
 import 'substitute_sheet.dart';
+import '../../widgets/source_tag.dart';
 
 /// Treino gerado de um dia, com o motivo de cada escolha.
 class DayDraftCard extends StatelessWidget {
@@ -59,9 +60,17 @@ class DayDraftCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // O dia da semana é o destaque; o foco vem logo abaixo.
-                      Text(
-                        weekdayFull[day - 1].toUpperCase(),
-                        style: AppText.display(40),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            weekdayFull[day - 1].toUpperCase(),
+                            style: AppText.display(40),
+                          ),
+                          SourceTag(w.source),
+                        ],
                       ),
                       const SizedBox(height: 6),
                       Wrap(

@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-enum AppTab { home, workouts, equipment, explore, progress }
+enum AppTab { home, workouts, running, equipment, explore, progress }
 
 /// Aba atual da navegação principal.
 class NavCubit extends Cubit<AppTab> {

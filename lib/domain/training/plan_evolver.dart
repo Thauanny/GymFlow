@@ -117,6 +117,8 @@ class PlanEvolver {
         day: current.day,
         weekday: current.weekday,
         stretches: [for (final s in current.stretches) s.copy()],
+        // evoluir só ajusta cargas: quem montou continua o mesmo
+        source: current.source,
       ),
       reasons,
       loadUps: loadUps,

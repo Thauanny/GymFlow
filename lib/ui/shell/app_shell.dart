@@ -10,14 +10,13 @@ import '../features/catalog/catalog_page.dart';
 import '../features/equipment/equipment_page.dart';
 import '../features/home/home_page.dart';
 import '../features/progress/progress_page.dart';
+import '../features/running/running_page.dart';
 import '../features/workouts/workouts_page.dart';
 import '../widgets/backup_notice.dart';
 import '../widgets/page_body.dart';
 import 'app_drawer.dart';
 import 'lazy_indexed_stack.dart';
 import 'nav_destinations.dart';
-
-const wideBreakpoint = 960.0;
 
 /// Estrutura principal: barra superior (estilo site) em telas largas e
 /// navegação inferior no celular.
@@ -41,6 +40,7 @@ class AppShell extends StatelessWidget {
               builders: [
                 (_) => const HomePage(),
                 (_) => const WorkoutsPage(),
+                (_) => const RunningPage(),
                 (_) => const EquipmentPage(),
                 (_) => const CatalogPage(),
                 (_) => const ProgressPage(),
@@ -62,6 +62,12 @@ class _NarrowLayout extends StatelessWidget {
   final Widget body;
   const _NarrowLayout({required this.tab, required this.body});
 
+  /// Posição na barra inferior ("Explorar" não está nela: marca o Início).
+  static int _selected(AppTab tab) {
+    final i = bottomDestinations.indexWhere((d) => d.$1 == tab);
+    return i < 0 ? 0 : i;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -76,11 +82,11 @@ class _NarrowLayout extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: tab.index,
+        selectedIndex: _selected(tab),
         onDestinationSelected: (i) =>
-            context.read<NavCubit>().go(AppTab.values[i]),
+            context.read<NavCubit>().go(bottomDestinations[i].$1),
         destinations: [
-          for (final d in navDestinations)
+          for (final d in bottomDestinations)
             NavigationDestination(icon: Icon(d.$2), label: d.$3),
         ],
       ),

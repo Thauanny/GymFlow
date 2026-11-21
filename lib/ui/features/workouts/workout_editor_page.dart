@@ -11,6 +11,7 @@ import '../../widgets/page_body.dart';
 import '../../widgets/section_title.dart';
 import '../../../domain/training/stretch_planner.dart';
 import 'editor_item_row.dart';
+import '../planner/substitute_sheet.dart';
 import 'exercise_picker_sheet.dart';
 
 /// Abre o editor (criar do zero ou editar). Retorna o treino salvo, ou null se cancelado.
@@ -85,6 +86,33 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage> {
       ..stretches.addAll(_stretches);
     context.read<WorkoutsCubit>().save(w);
     Navigator.of(context).pop(w);
+  }
+
+  /// Troca o exercício [index] de [list] por outro (mantém séries, repetições
+  /// e descanso; a carga volta a ficar em branco).
+  Future<void> _swap(
+    List<PlanItem> list,
+    int index, {
+    bool stretch = false,
+  }) async {
+    final current = context.read<CatalogCubit>().byId(list[index].exerciseId);
+    if (current == null) return;
+    final picked = await pickSubstitute(
+      context,
+      current: current,
+      stretch: stretch,
+      exclude: {for (final i in list) i.exerciseId},
+    );
+    if (picked == null || !mounted) return;
+    final old = list[index];
+    setState(() {
+      list[index] = PlanItem(
+        picked.id,
+        old.sets,
+        old.reps,
+        restSec: old.restSec,
+      );
+    });
   }
 
   Future<void> _addStretches() => showModalBottomSheet<void>(
@@ -212,6 +240,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage> {
                     stretch: true,
                     exercise: catalog.byId(it.exerciseId),
                     item: it,
+                    onSwap: () => _swap(_stretches, i, stretch: true),
                     onRemove: () => setState(() => _stretches.removeAt(i)),
                     onChanged: () => setState(() {}),
                   ),
@@ -248,6 +277,7 @@ class _WorkoutEditorPageState extends State<WorkoutEditorPage> {
                     index: i,
                     exercise: catalog.byId(it.exerciseId),
                     item: it,
+                    onSwap: () => _swap(_items, i),
                     onRemove: () => setState(() => _items.removeAt(i)),
                     onChanged: () => setState(() {}),
                   ),

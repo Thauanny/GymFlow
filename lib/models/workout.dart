@@ -1,6 +1,18 @@
 import 'day_focus.dart';
 import 'plan_item.dart';
 
+/// Como o treino foi montado. Nulo = feito à mão (ou salvo antes do recurso).
+enum WorkoutSource {
+  rules('Regras do app'),
+  gemini('Gemini');
+
+  final String label;
+  const WorkoutSource(this.label);
+
+  static WorkoutSource? parse(String? v) =>
+      WorkoutSource.values.where((s) => s.name == v).firstOrNull;
+}
+
 class Workout {
   final String id;
   String name;
@@ -11,6 +23,8 @@ class Workout {
   /// Alongamentos do dia (ficha à parte): `reps` = segundos de cada posição.
   final List<PlanItem> stretches;
 
+  WorkoutSource? source;
+
   Workout(
     this.id,
     this.name,
@@ -18,6 +32,7 @@ class Workout {
     this.day = 'full',
     this.weekday,
     List<PlanItem>? stretches,
+    this.source,
   }) : stretches = stretches ?? [];
 
   DayFocus get focus => focusById(day);
@@ -40,6 +55,7 @@ class Workout {
     'day': day,
     'items': items.map((e) => e.toJson()).toList(),
     if (stretches.isNotEmpty) 'st': stretches.map((e) => e.toJson()).toList(),
+    if (source != null) 'src': source!.name,
   };
 
   factory Workout.fromJson(Map<String, dynamic> j) => Workout(
@@ -51,5 +67,6 @@ class Workout {
       for (final e in (j['st'] as List? ?? const [])) PlanItem.fromJson(e),
     ],
     day: focusById(j['day'] as String?).id,
+    source: WorkoutSource.parse(j['src'] as String?),
   );
 }
