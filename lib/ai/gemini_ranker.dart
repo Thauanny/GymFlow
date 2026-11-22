@@ -75,8 +75,9 @@ class GeminiRanker implements RelevanceRanker {
   }
 
   /// Vetor normalizado → int8 (-127..127): 4× menor, perda desprezível.
-  static Int8List quantize(List<double> v) =>
-      Int8List.fromList([for (final x in v) (x * 127).round().clamp(-127, 127)]);
+  static Int8List quantize(List<double> v) => Int8List.fromList([
+    for (final x in v) (x * 127).round().clamp(-127, 127),
+  ]);
 
   static List<double> dequantize(Int8List v) => [for (final x in v) x / 127];
 

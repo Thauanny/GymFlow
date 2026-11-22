@@ -7,6 +7,7 @@ import '../../state/catalog_cubit.dart';
 import '../../state/nav_cubit.dart';
 import '../../state/theme_cubit.dart';
 import '../features/catalog/catalog_page.dart';
+import '../features/coach/coach_banner.dart';
 import '../features/equipment/equipment_page.dart';
 import '../features/home/home_page.dart';
 import '../features/progress/progress_page.dart';
@@ -76,6 +77,7 @@ class _NarrowLayout extends StatelessWidget {
         child: Column(
           children: [
             const _MobileTopBar(),
+            const CoachBanner(),
             const BackupNotice(),
             Expanded(child: body),
           ],
@@ -174,6 +176,7 @@ class _WideLayout extends StatelessWidget {
               ),
             ),
           ),
+          const CoachBanner(),
           const BackupNotice(),
           Expanded(child: body),
         ],

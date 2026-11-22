@@ -16,6 +16,7 @@ const geminiDefaultModels = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
 
 /// Modelo de embeddings (grátis com a chave do AI Studio).
 const geminiEmbeddingModel = 'gemini-embedding-001';
+
 /// 512 (de até 3072): qualidade quase igual e cache 6× menor no navegador.
 const geminiEmbeddingDims = 512;
 
@@ -165,11 +166,7 @@ class GeminiClient {
   ) async {
     final opts = geminiThinkingOptions(model, thinking);
     final key = '$model|${thinking.name}';
-    for (
-      var i = (_thinkingWorked[key] ?? 0).clamp(0, opts.length - 1);
-      ;
-      i++
-    ) {
+    for (var i = (_thinkingWorked[key] ?? 0).clamp(0, opts.length - 1); ; i++) {
       try {
         final r = await call(opts[i]);
         _thinkingWorked[key] = i;

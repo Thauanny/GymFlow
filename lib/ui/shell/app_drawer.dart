@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_version.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text.dart';
+import '../features/coach/coach_page.dart';
 import '../features/settings/contact_sheet.dart';
 import '../features/settings/settings_page.dart';
 import 'nav_destinations.dart';
@@ -50,6 +51,11 @@ class AppDrawer extends StatelessWidget {
               icon: Icons.explore_rounded,
               label: 'Explorar exercícios',
               onTap: () => _go(context, openExplore),
+            ),
+            _Item(
+              icon: Icons.groups_rounded,
+              label: 'Personal trainer',
+              onTap: () => _go(context, openCoach),
             ),
             _Item(
               icon: Icons.settings_rounded,

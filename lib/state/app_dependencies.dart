@@ -11,10 +11,12 @@ import '../data/dbx_exercises.dart';
 import '../data/gif_catalog.dart';
 import '../data/storage/change_tracking_store.dart';
 import '../data/storage/key_value_store.dart';
+import '../data/storage/scoped_store.dart';
 import '../domain/training/workout_generator.dart';
 import '../data/backup/backup_service.dart';
 import '../data/backup/data_reset.dart';
 import 'catalog_cubit.dart';
+import 'coach_cubit.dart';
 import 'equipment_cubit.dart';
 import 'nav_cubit.dart';
 import '../domain/training/plan_evolver.dart';
@@ -41,6 +43,7 @@ class AppDependencies {
   final PlannerCubit planner;
   final ThemeCubit theme;
   final GeminiSettingsCubit gemini;
+  final CoachCubit coach;
   final NavCubit nav = NavCubit();
 
   AppDependencies._({
@@ -58,24 +61,28 @@ class AppDependencies {
     required this.planner,
     required this.theme,
     required this.gemini,
+    required this.coach,
   });
 
   /// [geminiHttp]: cliente HTTP do Gemini (os testes passam um falso).
   static Future<AppDependencies> create({http.Client? geminiHttp}) async {
     // toda gravação de dados do app conta como alteração sem backup
     BackupService? backupRef;
-    final store = ChangeTrackingStore(
+    final raw = ChangeTrackingStore(
       await PrefsStore.open(),
       tracks: isTrackedBackupKey,
       onChange: () => backupRef?.markChanged(),
     );
+    // Dados de treino vão para o espaço do aluno ativo (modo personal); o
+    // resto (tema, Gemini, backup) é do aparelho.
+    final store = ScopedStore(raw, scoped: isWorkspaceKey);
     final gifs = GifCatalog();
     final catalog = CatalogCubit(ExerciseRepository());
     final equipment = EquipmentCubit(store, catalog);
     final workouts = WorkoutsCubit(store);
     final progress = ProgressCubit(store);
     final runs = RunsCubit(store, progress);
-    final gemini = GeminiSettingsCubit(store, httpClient: geminiHttp);
+    final gemini = GeminiSettingsCubit(raw, httpClient: geminiHttp);
     final planner = PlannerCubit(
       store,
       equipment,
@@ -87,9 +94,11 @@ class AppDependencies {
       createSemanticRanker(),
       gemini: gemini.client,
     );
-    final theme = ThemeCubit(store);
-    // depois de importar ou apagar dados, recarrega o estado do armazenamento
+    final theme = ThemeCubit(raw);
+    late final CoachCubit coach;
+    // depois de importar, apagar dados ou trocar de aluno, recarrega o estado
     void reload() {
+      coach.load(); // primeiro: decide de qual espaço os demais leem
       equipment.load();
       workouts.load();
       progress.load();
@@ -98,7 +107,8 @@ class AppDependencies {
       theme.load();
     }
 
-    final backup = BackupService(store, reload);
+    coach = CoachCubit(raw, store, workouts, workspaceKeys, reload);
+    final backup = BackupService(raw, reload);
     backupRef = backup;
     final deps = AppDependencies._(
       store: store,
@@ -122,6 +132,7 @@ class AppDependencies {
       gemini: gemini,
       backup: backup,
       dataReset: DataResetService(store, reload),
+      coach: coach,
     );
     await deps._load();
     return deps;
@@ -130,6 +141,7 @@ class AppDependencies {
   Future<void> _load() async {
     await gifs.load();
     await catalog.load();
+    coach.load();
     // Exercícios que só existem no índice de GIFs também entram nos treinos.
     catalog.addExtra(
       exercisesFromGifIndex(gifs.alts, catalog.state.exercises, gifs),
@@ -163,6 +175,7 @@ class AppDependencies {
         BlocProvider.value(value: theme),
         BlocProvider.value(value: gemini),
         BlocProvider.value(value: nav),
+        BlocProvider.value(value: coach),
       ],
       child: child,
     ),

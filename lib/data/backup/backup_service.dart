@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../storage/key_value_store.dart';
+import '../storage/scoped_store.dart';
 
 /// Todas as chaves do app no armazenamento local (o que entra no backup).
 const backupKeys = [
@@ -21,6 +22,22 @@ const backupKeys = [
   'runs',
   'run_plan',
   'theme_mode',
+  // modo personal: alunos, nome do personal e (do lado do aluno) o personal
+  'coach_students',
+  'coach_name',
+  'coach_link',
+];
+
+/// Chaves de dados de treino de uma pessoa. No modo personal, cada aluno tem
+/// a própria cópia delas (ver [ScopedStore]); o resto é do aparelho.
+bool isWorkspaceKey(String key) =>
+    backupKeys.contains(key) &&
+    key != 'theme_mode' &&
+    !key.startsWith('coach_');
+
+final workspaceKeys = [
+  for (final k in backupKeys)
+    if (isWorkspaceKey(k)) k,
 ];
 
 const _lastBackupKey = 'last_backup';
@@ -29,8 +46,18 @@ const _dismissedKey = 'backup_notice_dismissed';
 const _formatVersion = 1;
 
 /// Mudar o tema não conta como alteração que mereça backup.
-bool isTrackedBackupKey(String key) =>
-    key != 'theme_mode' && backupKeys.contains(key);
+/// Chaves de alunos (`st.<id>.workouts`) contam como as da própria pessoa.
+bool isTrackedBackupKey(String key) {
+  final base = unscopedKey(key);
+  if (base != key) return isWorkspaceKey(base);
+  return key != 'theme_mode' && backupKeys.contains(key);
+}
+
+/// Ids dos alunos guardados (modo personal).
+List<String> _studentIds(KeyValueStore store) => [
+  for (final s in store.readList('coach_students', (j) => j))
+    if (s['id'] is String) s['id'] as String,
+];
 
 class BackupException implements Exception {
   final String message;
@@ -128,7 +155,12 @@ class BackupService {
   /// Gera o conteúdo do arquivo e registra a data do backup.
   String export() {
     final data = <String, dynamic>{};
-    for (final key in backupKeys) {
+    final keys = [
+      ...backupKeys,
+      for (final id in _studentIds(_store))
+        for (final k in workspaceKeys) studentKey(id, k),
+    ];
+    for (final key in keys) {
       final value = _store.get(key);
       if (value is List) {
         data[key] = {'type': 'list', 'value': List<String>.from(value)};
@@ -175,7 +207,13 @@ class BackupService {
     final data = Map<String, dynamic>.from(file['data'] as Map);
     // valida tudo antes de gravar qualquer coisa
     final entries = <String, Map<String, dynamic>>{};
-    for (final key in backupKeys) {
+    final keys = [
+      ...backupKeys,
+      // dados dos alunos (modo personal): só chaves de treino conhecidas
+      for (final k in data.keys)
+        if (unscopedKey(k) != k && isWorkspaceKey(unscopedKey(k))) k,
+    ];
+    for (final key in keys) {
       final item = data[key];
       if (item == null) continue;
       final map = item as Map;

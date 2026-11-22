@@ -195,7 +195,9 @@ class WorkoutGenerator {
     );
     final scores = {for (final e in candidates) e.id: scoreExercise(e, ctx)};
     // estável: em empate, mantém a ordem do catálogo (como antes)
-    final order = {for (var i = 0; i < candidates.length; i++) candidates[i].id: i};
+    final order = {
+      for (var i = 0; i < candidates.length; i++) candidates[i].id: i,
+    };
     return candidates..sort((a, b) {
       final c = scores[b.id]!.compareTo(scores[a.id]!);
       return c != 0 ? c : order[a.id]!.compareTo(order[b.id]!);
