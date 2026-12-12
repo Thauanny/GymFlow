@@ -26,6 +26,10 @@ const backupKeys = [
   'coach_students',
   'coach_name',
   'coach_link',
+  // análise de movimento (sessões e altura por aluno; limites do personal)
+  'motion_sessions',
+  'motion_height',
+  'coach_motion_thresholds',
 ];
 
 /// Chaves de dados de treino de uma pessoa. No modo personal, cada aluno tem

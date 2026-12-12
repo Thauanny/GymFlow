@@ -9,6 +9,7 @@ enum ResetScope {
   weight,
   runs,
   equipment,
+  motion,
   all,
 }
 
@@ -32,12 +33,24 @@ const _runKeys = ['runs', 'run_plan'];
 /// Equipamentos, halteres e aparelhos a evitar.
 const _equipmentKeys = ['equip2', 'dumbbells', 'avoid_items'];
 
+/// Sessões da análise de movimento (a altura e os limites ficam).
+const _motionKeys = ['motion_sessions'];
+
 /// Apaga partes dos dados salvos e manda o app recarregar o estado.
 class DataResetService {
   final KeyValueStore _store;
   final void Function() _onReset;
 
-  DataResetService(this._store, this._onReset);
+  /// Apaga os arquivos da análise (quadros e vídeos guardados no app).
+  final Future<void> Function() _clearMotionFiles;
+
+  DataResetService(
+    this._store,
+    this._onReset, {
+    Future<void> Function()? clearMotionFiles,
+  }) : _clearMotionFiles = clearMotionFiles ?? _noFiles;
+
+  static Future<void> _noFiles() async {}
 
   Future<void> reset(ResetScope scope) async {
     final keys = switch (scope) {
@@ -47,10 +60,14 @@ class DataResetService {
       ResetScope.weight => _weightKeys,
       ResetScope.runs => _runKeys,
       ResetScope.equipment => _equipmentKeys,
+      ResetScope.motion => _motionKeys,
       ResetScope.all => backupKeys,
     };
     for (final key in keys) {
       await _store.remove(key);
+    }
+    if (scope == ResetScope.motion || scope == ResetScope.all) {
+      await _clearMotionFiles();
     }
     _onReset();
   }

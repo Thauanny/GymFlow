@@ -6,6 +6,7 @@ import '../../../data/backup/data_reset.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/toast.dart';
+import '../motion/motion_entry.dart' show motionAvailable;
 
 class _Option {
   final ResetScope scope;
@@ -109,6 +110,22 @@ const _options = [
     done: 'Máquinas e exercícios apagados.',
   ),
   _Option(
+    scope: ResetScope.motion,
+    icon: Icons.videocam_off_outlined,
+    title: 'Apagar análises de movimento',
+    subtitle:
+        'Gravações, vídeos e resultados das análises. Mantém altura e ajustes.',
+    question: 'Apagar as análises de movimento?',
+    message:
+        'Todas as análises de movimento serão apagadas: os resultados, os '
+        'pontos gravados e os vídeos guardados no app. A altura e os ajustes '
+        'de limite continuam. As cópias dos vídeos na galeria (álbum '
+        'GymFlow) não são apagadas pelo app: apague-as pela galeria se '
+        'quiser. Não dá para desfazer.',
+    confirm: 'Apagar análises',
+    done: 'Análises de movimento apagadas.',
+  ),
+  _Option(
     scope: ResetScope.all,
     icon: Icons.delete_forever_rounded,
     title: 'Apagar tudo',
@@ -160,10 +177,11 @@ class DataResetCard extends StatelessWidget {
                 style: TextStyle(color: p.muted, height: 1.35),
               ),
             ),
-            for (final o in _options) ...[
-              Divider(height: 1, color: p.border),
-              _Row(o, onTap: () => _ask(context, o)),
-            ],
+            for (final o in _options)
+              if (o.scope != ResetScope.motion || motionAvailable) ...[
+                Divider(height: 1, color: p.border),
+                _Row(o, onTap: () => _ask(context, o)),
+              ],
           ],
         ),
       ),

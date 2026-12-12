@@ -82,6 +82,22 @@ void main() {
       expect(reloads, 1);
     });
 
+    test('análises de movimento: só as sessões saem, e os arquivos', () async {
+      var cleared = 0;
+      final s = DataResetService(
+        store,
+        () => reloads++,
+        clearMotionFiles: () async => cleared++,
+      );
+      await s.reset(ResetScope.motion);
+      expect(backupKeys.toSet().difference(kept()), {'motion_sessions'});
+      expect(cleared, 1);
+      await s.reset(ResetScope.workouts);
+      expect(cleared, 1);
+      await s.reset(ResetScope.all);
+      expect(cleared, 2);
+    });
+
     test('tudo: nenhuma chave do app sobra', () async {
       await service.reset(ResetScope.all);
       expect(kept(), isEmpty);

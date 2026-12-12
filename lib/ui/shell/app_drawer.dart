@@ -4,6 +4,7 @@ import '../../core/app_version.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text.dart';
 import '../features/coach/coach_page.dart';
+import '../features/motion/motion_entry.dart';
 import '../features/settings/contact_sheet.dart';
 import '../features/settings/settings_page.dart';
 import 'nav_destinations.dart';
@@ -56,6 +57,11 @@ class AppDrawer extends StatelessWidget {
               icon: Icons.groups_rounded,
               label: 'Personal trainer',
               onTap: () => _go(context, openCoach),
+            ),
+            _Item(
+              icon: Icons.accessibility_new_rounded,
+              label: 'Análise de movimento',
+              onTap: () => _go(context, (c) => openMotion(c)),
             ),
             _Item(
               icon: Icons.settings_rounded,

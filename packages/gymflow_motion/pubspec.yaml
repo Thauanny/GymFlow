@@ -1,0 +1,23 @@
+name: gymflow_motion
+description: "Análise corporal e de movimento (ângulos, reps e execução) a partir de pontos de pose."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.10.3
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  camera: ^0.12.0+2
+  google_mlkit_pose_detection: ^0.15.0
+  image_picker: ^1.2.3
+  video_player: ^2.11.1
+  path_provider: ^2.1.6
+  get_thumbnail_video: ^0.7.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

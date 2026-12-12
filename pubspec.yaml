@@ -40,6 +40,14 @@ dependencies:
   http: ^1.6.0
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
+  gymflow_motion:
+    path: packages/gymflow_motion
+  camera: ^0.12.0+2
+  image_picker: ^1.2.3
+  video_player: ^2.11.1
+  wakelock_plus: ^1.6.1
+  gal: ^2.3.3
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

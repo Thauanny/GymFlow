@@ -9,6 +9,8 @@ import '../data/alternatives_service.dart';
 import '../data/exercise_repository.dart';
 import '../data/dbx_exercises.dart';
 import '../data/gif_catalog.dart';
+import '../data/motion/motion_files.dart';
+import '../data/motion/motion_store.dart';
 import '../data/storage/change_tracking_store.dart';
 import '../data/storage/key_value_store.dart';
 import '../data/storage/scoped_store.dart';
@@ -44,6 +46,7 @@ class AppDependencies {
   final ThemeCubit theme;
   final GeminiSettingsCubit gemini;
   final CoachCubit coach;
+  final MotionStore motion;
   final NavCubit nav = NavCubit();
 
   AppDependencies._({
@@ -62,6 +65,7 @@ class AppDependencies {
     required this.theme,
     required this.gemini,
     required this.coach,
+    required this.motion,
   });
 
   /// [geminiHttp]: cliente HTTP do Gemini (os testes passam um falso).
@@ -131,8 +135,13 @@ class AppDependencies {
       theme: theme,
       gemini: gemini,
       backup: backup,
-      dataReset: DataResetService(store, reload),
+      dataReset: DataResetService(
+        store,
+        reload,
+        clearMotionFiles: clearMotionFiles,
+      ),
       coach: coach,
+      motion: MotionStore(store),
     );
     await deps._load();
     return deps;
@@ -163,6 +172,7 @@ class AppDependencies {
       RepositoryProvider.value(value: planActions),
       RepositoryProvider.value(value: backup),
       RepositoryProvider.value(value: dataReset),
+      RepositoryProvider.value(value: motion),
     ],
     child: MultiBlocProvider(
       providers: [

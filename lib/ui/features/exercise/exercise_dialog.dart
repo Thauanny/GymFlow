@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gymflow_motion/gymflow_motion.dart';
 
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text.dart';
@@ -11,6 +12,7 @@ import '../../../models/exercise.dart';
 import '../../../models/labels.dart';
 import '../../../state/equipment_cubit.dart';
 import '../../widgets/pill.dart';
+import '../motion/motion_entry.dart';
 import 'alternatives_strip.dart';
 import 'exercise_media.dart';
 
@@ -20,6 +22,9 @@ void showExercise(BuildContext context, Exercise e) {
   final alternatives = context.read<AlternativesService>();
   final owned = context.read<EquipmentCubit>().state.saved;
   final alts = alternatives.alternativesFor(e, owned);
+  final motion = motionAvailable
+      ? MovementCatalog.standard.resolve(e.id, name: e.name)
+      : null;
   showDialog<void>(
     context: context,
     builder: (dialogCtx) => Dialog(
@@ -41,6 +46,17 @@ void showExercise(BuildContext context, Exercise e) {
                   ),
                   const SizedBox(height: 12),
                   _Facts(e),
+                  if (motion != null) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.of(dialogCtx).pop();
+                        openMotion(context, profile: motion, exerciseId: e.id);
+                      },
+                      icon: const Icon(Icons.accessibility_new_rounded),
+                      label: const Text('Analisar minha execução'),
+                    ),
+                  ],
                   if (alts.isNotEmpty) ...[
                     const SizedBox(height: 20),
                     AlternativesStrip(
