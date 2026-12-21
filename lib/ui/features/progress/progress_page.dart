@@ -8,6 +8,7 @@ import '../../widgets/page_body.dart';
 import '../../widgets/section_title.dart';
 import '../home/recent_logs.dart';
 import 'consistency_calendar.dart';
+import 'feedback_history.dart';
 import 'weight_chart.dart';
 
 class ProgressPage extends StatelessWidget {
@@ -56,6 +57,11 @@ class ProgressPage extends StatelessWidget {
                 ],
               ),
             ),
+            const SectionTitle(
+              'Como foram os treinos',
+              hint: 'Toque e segure uma avaliação para apagar.',
+            ),
+            const FeedbackHistory(),
             const SectionTitle('Histórico de treinos'),
             RecentLogs(limit: s.logs.length),
           ],

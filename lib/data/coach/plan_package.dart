@@ -32,8 +32,15 @@ const planPackageKeys = [
   'evolution_cycle',
 ];
 
-/// O que o aluno devolve além do plano: cargas usadas, treinos feitos e peso.
-const progressPackageKeys = [...planPackageKeys, 'loads', 'logs', 'weights'];
+/// O que o aluno devolve além do plano: cargas usadas, treinos feitos, peso e
+/// como ele avaliou cada treino.
+const progressPackageKeys = [
+  ...planPackageKeys,
+  'loads',
+  'logs',
+  'weights',
+  'workout_feedback',
+];
 
 List<String> packageKeys(PackageKind kind) =>
     kind == PackageKind.plan ? planPackageKeys : progressPackageKeys;

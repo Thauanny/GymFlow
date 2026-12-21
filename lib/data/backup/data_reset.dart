@@ -22,8 +22,9 @@ const _workoutKeys = [
   'evolution_cycle',
 ];
 
-/// Treinos feitos (calendário, constância, histórico) e as cargas usadas.
-const _progressKeys = ['logs', 'loads'];
+/// Treinos feitos (calendário, constância, histórico), as cargas usadas e as
+/// avaliações de cada treino.
+const _progressKeys = ['logs', 'loads', 'workout_feedback'];
 
 const _weightKeys = ['weights'];
 

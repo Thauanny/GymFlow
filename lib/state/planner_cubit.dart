@@ -25,6 +25,7 @@ import '../models/labels.dart';
 import '../models/plan_item.dart';
 import '../models/workout.dart';
 import 'equipment_cubit.dart';
+import 'feedback_cubit.dart';
 import 'planner_state.dart';
 import 'progress_cubit.dart';
 import 'workouts_cubit.dart';
@@ -40,6 +41,7 @@ class PlannerCubit extends Cubit<PlannerState> {
   final WorkoutsCubit _workouts;
   final ProgressCubit _progress;
   final GifCatalog _gifs;
+  final FeedbackCubit _feedback;
   final WorkoutGenerator _generator;
   final RelevanceRanker _keyword, _semantic;
 
@@ -56,6 +58,7 @@ class PlannerCubit extends Cubit<PlannerState> {
     this._workouts,
     this._progress,
     this._gifs,
+    this._feedback,
     this._generator,
     this._keyword,
     this._semantic, {
@@ -342,7 +345,10 @@ class PlannerCubit extends Cubit<PlannerState> {
     }
     emit(state.copyWith(status: 'Gemini revisando os exercícios...'));
     try {
-      final res = await GeminiCurator(client).curate(state.profile, days);
+      // o que o aluno achou dos últimos treinos entra na revisão
+      final res = await GeminiCurator(
+        client,
+      ).curate(state.profile, days, feedback: _feedback.state.brief);
       return {
         for (final d in days)
           d.weekday: applyCuration(d.day, res[d.weekday], _progress.lastLoad)

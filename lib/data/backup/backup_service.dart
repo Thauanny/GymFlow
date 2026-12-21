@@ -15,6 +15,7 @@ const backupKeys = [
   'logs',
   'weights',
   'loads',
+  'workout_feedback',
   'profile',
   'day_settings',
   'avoid_items',
@@ -117,6 +118,7 @@ class BackupService {
     'logs',
     'weights',
     'loads',
+    'workout_feedback',
     'runs',
   ];
 

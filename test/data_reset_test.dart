@@ -56,9 +56,13 @@ void main() {
       expect(reloads, 1);
     });
 
-    test('progresso: só histórico e cargas saem', () async {
+    test('progresso: só histórico, cargas e avaliações saem', () async {
       await service.reset(ResetScope.progress);
-      expect(backupKeys.toSet().difference(kept()), {'logs', 'loads'});
+      expect(backupKeys.toSet().difference(kept()), {
+        'logs',
+        'loads',
+        'workout_feedback',
+      });
       expect(reloads, 1);
     });
 
@@ -72,6 +76,7 @@ void main() {
         'evolution_cycle',
         'logs',
         'loads',
+        'workout_feedback',
       });
       expect(reloads, 1);
     });
@@ -315,6 +320,22 @@ void main() {
       }
     }
 
+    /// Rola do topo até [what] entrar na tela. O cartão de peso fica no meio
+    /// da página: na lista preguiçosa ele não existe nem no topo nem no fim.
+    Future<void> scrollTo(Finder what) async {
+      final list = find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .hitTestable()
+          .first;
+      for (var i = 0; i < 3; i++) {
+        await tester.drag(list, const Offset(0, 3000));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      await tester.scrollUntilVisible(what, 200, scrollable: list);
+    }
+
     Future<void> reset(ResetScope scope) async {
       await tester.runAsync(() => d.dataReset.reset(scope));
       await tester.pump();
@@ -341,10 +362,11 @@ void main() {
     d.nav.go(AppTab.progress);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await toEnd();
+    await scrollTo(find.byType(WeightChart));
     expect(find.byType(WeightChart), findsOneWidget);
     expect(find.text(noWeight), findsNothing);
     await reset(ResetScope.weight);
+    await scrollTo(find.text(noWeight));
     expect(find.byType(WeightChart), findsNothing);
     expect(find.text(noWeight), findsOneWidget);
   });
