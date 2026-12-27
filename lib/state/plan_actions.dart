@@ -1,5 +1,6 @@
 import '../ai/gemini_curator.dart';
 import '../data/storage/key_value_store.dart';
+import '../domain/training/feedback_insight.dart';
 import '../domain/training/plan_evolver.dart';
 import '../domain/training/split_planner.dart';
 import '../domain/training/training_profile.dart';
@@ -7,6 +8,7 @@ import '../models/day_focus.dart';
 import '../models/labels.dart';
 import '../models/workout.dart';
 import 'catalog_cubit.dart';
+import 'feedback_cubit.dart';
 import 'planner_cubit.dart';
 import 'progress_cubit.dart';
 import 'workouts_cubit.dart';
@@ -38,6 +40,7 @@ class PlanActions {
   final WorkoutsCubit _workouts;
   final ProgressCubit _progress;
   final PlannerCubit _planner;
+  final FeedbackCubit _feedback;
   final PlanEvolver _evolver;
 
   PlanActions(
@@ -46,6 +49,7 @@ class PlanActions {
     this._workouts,
     this._progress,
     this._planner,
+    this._feedback,
     this._evolver,
   );
 
@@ -130,13 +134,18 @@ class PlanActions {
     final global = onlyDay == null;
     final profile = _planner.state.profile;
     final c = cycle;
-    final nextLevel = global && c.isOdd
+    // O aluno vem marcando os treinos como intensos: o plano ainda progride em
+    // carga, mas sem subir de nível nem alongar o treino.
+    final easeOff = _feedback.state.trend == FeedbackTrend.tooHard;
+    final nextLevel = global && c.isOdd && !easeOff
         ? _nextLevel(profile.level)
         : profile.level;
     final evolved = global
         ? profile.copyWith(
             level: nextLevel,
-            minutes: (profile.minutes + 10).clamp(30, 90),
+            minutes: easeOff
+                ? profile.minutes
+                : (profile.minutes + 10).clamp(30, 90),
           )
         : profile;
 
@@ -180,6 +189,8 @@ class PlanActions {
       if (extras > 0) '+$extras exercício(s)',
       if (global && nextLevel != profile.level)
         'nível ${levelNames[profile.level]} → ${levelNames[nextLevel]}',
+      if (global && easeOff)
+        'ritmo mantido (você marcou os treinos como intensos)',
     ];
     return PlanChange(
       removed: removed,

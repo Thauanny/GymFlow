@@ -20,6 +20,7 @@ import '../data/backup/data_reset.dart';
 import 'catalog_cubit.dart';
 import 'coach_cubit.dart';
 import 'equipment_cubit.dart';
+import 'feedback_cubit.dart';
 import 'nav_cubit.dart';
 import '../domain/training/plan_evolver.dart';
 import 'plan_actions.dart';
@@ -41,6 +42,7 @@ class AppDependencies {
   final EquipmentCubit equipment;
   final WorkoutsCubit workouts;
   final ProgressCubit progress;
+  final FeedbackCubit feedback;
   final RunsCubit runs;
   final PlannerCubit planner;
   final ThemeCubit theme;
@@ -60,6 +62,7 @@ class AppDependencies {
     required this.equipment,
     required this.workouts,
     required this.progress,
+    required this.feedback,
     required this.runs,
     required this.planner,
     required this.theme,
@@ -85,6 +88,7 @@ class AppDependencies {
     final equipment = EquipmentCubit(store, catalog);
     final workouts = WorkoutsCubit(store);
     final progress = ProgressCubit(store);
+    final feedback = FeedbackCubit(store);
     final runs = RunsCubit(store, progress);
     final gemini = GeminiSettingsCubit(raw, httpClient: geminiHttp);
     final planner = PlannerCubit(
@@ -93,6 +97,7 @@ class AppDependencies {
       workouts,
       progress,
       gifs,
+      feedback,
       WorkoutGenerator(),
       KeywordRanker(),
       createSemanticRanker(),
@@ -106,6 +111,7 @@ class AppDependencies {
       equipment.load();
       workouts.load();
       progress.load();
+      feedback.load();
       runs.load();
       planner.load();
       theme.load();
@@ -122,6 +128,7 @@ class AppDependencies {
       equipment: equipment,
       workouts: workouts,
       progress: progress,
+      feedback: feedback,
       runs: runs,
       planner: planner,
       planActions: PlanActions(
@@ -130,6 +137,7 @@ class AppDependencies {
         workouts,
         progress,
         planner,
+        feedback,
         PlanEvolver(),
       ),
       theme: theme,
@@ -158,6 +166,7 @@ class AppDependencies {
     equipment.load();
     workouts.load();
     progress.load();
+    feedback.load();
     runs.load();
     planner.load();
     theme.load();
@@ -180,6 +189,7 @@ class AppDependencies {
         BlocProvider.value(value: equipment),
         BlocProvider.value(value: workouts),
         BlocProvider.value(value: progress),
+        BlocProvider.value(value: feedback),
         BlocProvider.value(value: runs),
         BlocProvider.value(value: planner),
         BlocProvider.value(value: theme),

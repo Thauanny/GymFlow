@@ -57,7 +57,11 @@ Para CADA vaga, escolha a melhor opção considerando:
 - vaga "compound" pede multiarticular; "isolation" pede monoarticular;
 - variedade de ângulos, pegadas e equipamentos no mesmo dia; não repita
   o mesmo movimento em dias diferentes da semana;
-- iniciantes: prefira máquinas e movimentos estáveis; avançados: livres e compostos pesados.
+- iniciantes: prefira máquinas e movimentos estáveis; avançados: livres e compostos pesados;
+- como o aluno avaliou os últimos treinos (quando vier no texto): leve a sério o
+  que ele escreveu. Achou pesado demais, ou citou dor/cansaço num movimento?
+  Escolha opções mais estáveis e menos exigentes para aquele músculo. Achou fácil
+  demais? Prefira as opções mais desafiadoras entre as válidas.
 Mantenha a opção 0 quando ela já for adequada.
 ALONGAMENTOS (quando o dia tiver a lista): escolha a quantidade pedida, na
 ordem de execução (em pé → sentado → deitado), para os músculos MAIS
@@ -115,7 +119,13 @@ class GeminiCurator {
   final GeminiClient client;
   const GeminiCurator(this.client);
 
-  String buildPrompt(TrainingProfile profile, List<CurateInput> days) {
+  /// [feedback]: avaliações recentes dos treinos (ver `feedbackBrief`); vazio
+  /// quando o aluno ainda não avaliou nenhum.
+  String buildPrompt(
+    TrainingProfile profile,
+    List<CurateInput> days, {
+    String feedback = '',
+  }) {
     final b = StringBuffer()
       ..writeln('ALUNO')
       ..writeln(
@@ -127,6 +137,11 @@ class GeminiCurator {
       b.writeln('- o aluno escreveu: "${profile.goalText.trim()}"');
     }
     b.writeln();
+    if (feedback.trim().isNotEmpty) {
+      b
+        ..writeln(feedback.trim())
+        ..writeln();
+    }
     for (final d in days) {
       if (!d.day.hasWork) continue;
       b.writeln(
@@ -164,13 +179,14 @@ class GeminiCurator {
   /// Trocas por dia (chave = weekday). Lança erro do Gemini se falhar.
   Future<Map<int, CuratedDay>> curate(
     TrainingProfile profile,
-    List<CurateInput> days,
-  ) async {
+    List<CurateInput> days, {
+    String feedback = '',
+  }) async {
     final withSlots = days.where((d) => d.day.hasWork).toList();
     if (withSlots.isEmpty) return {};
     final json = await client.generateJson(
       system: _system,
-      user: buildPrompt(profile, withSlots),
+      user: buildPrompt(profile, withSlots, feedback: feedback),
       schema: _schema,
       temperature: .3,
     );

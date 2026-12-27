@@ -86,6 +86,11 @@ de algum? Troque por outro do mesmo músculo com um toque.
 - Ficha com marcação de séries, **carga de cada exercício** e **cronômetro de
   descanso**.
 - Botão **Evoluir**: o plano sobe carga, repetições ou séries no ritmo certo.
+- **Avaliação do treino:** ao terminar, diga se ele foi *leve*, *moderado* ou
+  *intenso* e, se quiser, escreva como foi ("o ombro doeu no supino"). O próximo
+  plano usa isso: com o Gemini ligado, a IA lê o seu comentário ao escolher os
+  exercícios; sem chave, a evolução segura o ritmo quando os treinos vêm
+  pesando. As avaliações ficam em *Progresso*.
 - **Calendário de constância**, histórico de treinos e gráfico do peso corporal.
 - Os planos antigos ficam guardados e podem ser restaurados.
 

@@ -51,8 +51,9 @@ const _options = [
     question: 'Apagar o progresso?',
     message:
         'O histórico de treinos feitos (calendário, constância e últimos '
-        'treinos) e as cargas usadas serão apagados. Seus treinos, o peso e '
-        'os equipamentos continuam salvos. Não dá para desfazer.',
+        'treinos), as cargas usadas e as avaliações dos treinos serão '
+        'apagados. Seus treinos, o peso e os equipamentos continuam salvos. '
+        'Não dá para desfazer.',
     confirm: 'Apagar progresso',
     done: 'Progresso apagado. Seus treinos foram mantidos.',
   ),
@@ -65,9 +66,9 @@ const _options = [
     question: 'Apagar treinos e progresso?',
     message:
         'A semana, os planos anteriores, os treinos gerados, o histórico de '
-        'treinos feitos (calendário, constância e últimos treinos) e as cargas '
-        'usadas serão apagados. Peso e equipamentos continuam salvos. Não dá '
-        'para desfazer.',
+        'treinos feitos (calendário, constância e últimos treinos), as cargas '
+        'usadas e as avaliações dos treinos serão apagados. Peso e '
+        'equipamentos continuam salvos. Não dá para desfazer.',
     confirm: 'Apagar tudo isso',
     done: 'Treinos e progresso apagados.',
   ),
