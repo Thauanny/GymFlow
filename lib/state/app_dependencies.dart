@@ -27,6 +27,7 @@ import 'planner_cubit.dart';
 import 'progress_cubit.dart';
 import 'runs_cubit.dart';
 import 'theme_cubit.dart';
+import 'volley_cubit.dart';
 import 'workouts_cubit.dart';
 
 /// Monta o grafo de dependências e os Blocs, e os provê para a árvore de widgets.
@@ -46,6 +47,7 @@ class AppDependencies {
   final ThemeCubit theme;
   final GeminiSettingsCubit gemini;
   final CoachCubit coach;
+  final VolleyCubit volley;
   final MotionStore motion;
   final NavCubit nav = NavCubit();
 
@@ -65,6 +67,7 @@ class AppDependencies {
     required this.theme,
     required this.gemini,
     required this.coach,
+    required this.volley,
     required this.motion,
   });
 
@@ -99,6 +102,8 @@ class AppDependencies {
       gemini: gemini.client,
     );
     final theme = ThemeCubit(raw);
+    // O vôlei é do organizador do aparelho: lê do armazenamento cru.
+    final volley = VolleyCubit(raw);
     late final CoachCubit coach;
     // depois de importar, apagar dados ou trocar de aluno, recarrega o estado
     void reload() {
@@ -109,6 +114,7 @@ class AppDependencies {
       runs.load();
       planner.load();
       theme.load();
+      volley.load();
     }
 
     coach = CoachCubit(raw, store, workouts, workspaceKeys, reload);
@@ -141,6 +147,7 @@ class AppDependencies {
         clearMotionFiles: clearMotionFiles,
       ),
       coach: coach,
+      volley: volley,
       motion: MotionStore(store),
     );
     await deps._load();
@@ -162,6 +169,7 @@ class AppDependencies {
     planner.load();
     theme.load();
     gemini.load();
+    volley.load();
   }
 
   /// Provê serviços e Blocs para [child].
@@ -186,6 +194,7 @@ class AppDependencies {
         BlocProvider.value(value: gemini),
         BlocProvider.value(value: nav),
         BlocProvider.value(value: coach),
+        BlocProvider.value(value: volley),
       ],
       child: child,
     ),

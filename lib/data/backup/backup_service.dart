@@ -30,14 +30,22 @@ const backupKeys = [
   'motion_sessions',
   'motion_height',
   'coach_motion_thresholds',
+  // vôlei: jogadores cadastrados, peladas e (do lado do jogador) o convite
+  'volley_players',
+  'volley_peladas',
+  'volley_organizer',
+  'volley_link',
 ];
 
 /// Chaves de dados de treino de uma pessoa. No modo personal, cada aluno tem
 /// a própria cópia delas (ver [ScopedStore]); o resto é do aparelho.
+/// O vôlei é do organizador (a pelada não é de um aluno), por isso
+/// `volley_*` fica junto do tema: sempre no espaço do aparelho.
 bool isWorkspaceKey(String key) =>
     backupKeys.contains(key) &&
     key != 'theme_mode' &&
-    !key.startsWith('coach_');
+    !key.startsWith('coach_') &&
+    !key.startsWith('volley_');
 
 final workspaceKeys = [
   for (final k in backupKeys)

@@ -77,6 +77,34 @@ de algum? Troque por outro do mesmo músculo com um toque.
 > O GPS do navegador funciona com a tela ligada e o app aberto; o iPhone e alguns
 > Androids interrompem o GPS com a tela bloqueada.
 
+### Vôlei: organize a pelada
+
+- **Crie a pelada** com data, local e modalidade: areia (4x4, 5x5 ou 6x6) ou
+  quadra (6x6).
+- **Cadastre quem vai** com o nível de cada um, cole a lista do grupo do
+  WhatsApp ou reaproveite os jogadores das peladas anteriores. Marque quem
+  chegou: só os presentes entram no sorteio.
+- **Times equilibrados** em um toque: o app distribui pelos níveis e testa
+  trocas até os times ficarem parelhos, com nome sorteado e força à vista.
+  Sobrou gente? Escolha entre reservas em rodízio ou time incompleto.
+- **Placar fácil de marcar:** tela cheia, botões grandes, tela sempre acesa,
+  desfazer ponto, indicação de saque e aviso da hora de trocar de lado. A regra
+  do fim do set é sua: diferença de 2 (oficial), ponto direto ou com teto.
+- **Ranking do dia** por vitórias, saldo de sets, saldo de pontos e confronto
+  direto, com atalhos de revanche e "quem ganha fica".
+- **Ranking do jogador** que dura: presenças, vitórias e aproveitamento em
+  todas as peladas.
+- **Histórico** de cada pelada, com times, partidas e placar de cada set.
+- **Só o organizador vê o nível** dos jogadores, e o nível no dia fica copiado
+  na pelada: mudar o cadastro depois não mexe no que já aconteceu.
+- Se o app fechar no meio de uma partida, o placar continua de onde parou.
+
+> O jogador não precisa de cadastro: ele é um registro criado pelo organizador,
+> com identificador próprio (dois "João" na mesma pelada não se misturam). Para
+> o jogador acompanhar a ficha dele, o organizador manda um **link pessoal**;
+> quem abre o link guarda a ficha no próprio aparelho. Quando o GymFlow tiver
+> conta, ela se liga a esse mesmo registro e o histórico continua.
+
 ### Veja como fazer
 - **GIFs animados** mostrando o movimento e os músculos trabalhados.
 - Fotos de uma pessoa nas duas posições, quando não há GIF.
@@ -198,10 +226,11 @@ flutter test
 | Pasta | O que tem |
 |---|---|
 | `domain/training/` | Regras de montagem do treino e dos alongamentos (Dart puro, com testes) |
+| `domain/volley/` | Regras do vôlei: pontuação, times equilibrados e rankings (Dart puro, com testes) |
 | `ai/` | Leitura do objetivo; `ai/gemini/` tem o cliente do Gemini (plano grátis: troca de modelo no limite, retry com backoff, embeddings) |
 | `data/` | Exercícios, equipamentos, GIFs, traduções, armazenamento e backup |
 | `state/` | Estado do app (Cubits) |
-| `ui/features/` | Telas por função: início, academia, plano, treinos, explorar, progresso, ajustes |
+| `ui/features/` | Telas por função: início, academia, plano, treinos, explorar, progresso, vôlei, ajustes |
 | `core/theme/` | Cores, fonte e tema |
 
 **Publicação:** o site vai para o GitHub Pages por Actions a cada push na

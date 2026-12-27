@@ -5,6 +5,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text.dart';
 import '../features/coach/coach_page.dart';
 import '../features/motion/motion_entry.dart';
+import '../features/volley/volley_entry.dart';
 import '../features/settings/contact_sheet.dart';
 import '../features/settings/settings_page.dart';
 import 'nav_destinations.dart';
@@ -62,6 +63,11 @@ class AppDrawer extends StatelessWidget {
               icon: Icons.accessibility_new_rounded,
               label: 'Análise de movimento',
               onTap: () => _go(context, (c) => openMotion(c)),
+            ),
+            _Item(
+              icon: Icons.sports_volleyball_rounded,
+              label: 'Vôlei',
+              onTap: () => _go(context, openVolley),
             ),
             _Item(
               icon: Icons.settings_rounded,
