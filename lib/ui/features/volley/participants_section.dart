@@ -9,10 +9,12 @@ import '../../widgets/section_title.dart';
 import 'add_players_sheet.dart';
 import 'volley_bits.dart';
 
-/// Etapa 2: quem está na pelada e quem já chegou.
+/// Etapa 2: quem está na pelada e quem já chegou. Com [step] nulo some o
+/// número da etapa (a edição depois que a pelada já começou).
 class ParticipantsSection extends StatelessWidget {
   final Pelada pelada;
-  const ParticipantsSection({required this.pelada, super.key});
+  final int? step;
+  const ParticipantsSection({required this.pelada, this.step, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +27,7 @@ class ParticipantsSection extends StatelessWidget {
       children: [
         SectionTitle(
           'Participantes',
-          step: 2,
+          step: step,
           hint: teamMathHint(pelada),
           trailing: FilledButton.icon(
             onPressed: () => showAddPlayers(context, pelada.id),

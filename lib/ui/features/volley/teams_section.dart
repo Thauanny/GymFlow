@@ -15,42 +15,45 @@ import '../workouts/share_sheet.dart';
 import 'volley_bits.dart';
 import 'volley_share.dart';
 
+/// Sorteia (ou re-sorteia) os times da pelada, avisando quando já há
+/// partidas jogadas. Usado pela seção de times e pelo resumo do dia.
+Future<void> drawTeams(BuildContext context, Pelada pelada) async {
+  final cubit = context.read<VolleyCubit>();
+  if (pelada.teamCount < 1) {
+    showToast(
+      context,
+      'Marque pelo menos ${pelada.teamSize} presentes (ou escolha time '
+      'incompleto).',
+      error: true,
+    );
+    return;
+  }
+  if (pelada.teams.isNotEmpty && pelada.playedMatches.isNotEmpty) {
+    final ok = await confirmDialog(
+      context,
+      title: 'Sortear os times de novo?',
+      message:
+          'As partidas já jogadas continuam no histórico, mas os times '
+          'mudam de escalação. Para substituir uma pessoa só, troque o '
+          'jogador em vez de sortear tudo.',
+      confirm: 'Sortear',
+    );
+    if (!ok) return;
+  }
+  cubit.generateTeams(pelada.id);
+}
+
 /// Etapa 3: times equilibrados, com força à vista, novo sorteio e troca
-/// manual de jogadores.
+/// manual de jogadores. Com [step] nulo some o número da etapa.
 class TeamsSection extends StatelessWidget {
   final Pelada pelada;
-  const TeamsSection({required this.pelada, super.key});
+  final int? step;
+  const TeamsSection({required this.pelada, this.step, super.key});
 
   /// Pesos do dia (o nível copiado na participação).
   Map<String, int> get _weights => {
     for (final part in pelada.participants) part.playerId: part.level.weight,
   };
-
-  Future<void> _draw(BuildContext context) async {
-    final cubit = context.read<VolleyCubit>();
-    if (pelada.teamCount < 1) {
-      showToast(
-        context,
-        'Marque pelo menos ${pelada.teamSize} presentes (ou escolha time '
-        'incompleto).',
-        error: true,
-      );
-      return;
-    }
-    if (pelada.teams.isNotEmpty && pelada.playedMatches.isNotEmpty) {
-      final ok = await confirmDialog(
-        context,
-        title: 'Sortear os times de novo?',
-        message:
-            'As partidas já jogadas continuam no histórico, mas os times '
-            'mudam de escalação. Para substituir uma pessoa só, troque o '
-            'jogador em vez de sortear tudo.',
-        confirm: 'Sortear',
-      );
-      if (!ok) return;
-    }
-    cubit.generateTeams(pelada.id);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,12 +66,12 @@ class TeamsSection extends StatelessWidget {
       children: [
         SectionTitle(
           'Times',
-          step: 3,
+          step: step,
           hint: pelada.teams.isEmpty
               ? 'Sorteio equilibrado pelos níveis, com variação a cada vez.'
               : 'Toque no nome para renomear e no jogador para trocar.',
           trailing: FilledButton.icon(
-            onPressed: () => _draw(context),
+            onPressed: () => drawTeams(context, pelada),
             icon: const Icon(Icons.casino_rounded, size: 18),
             label: Text(pelada.teams.isEmpty ? 'Sortear' : 'Sortear de novo'),
           ),

@@ -13,7 +13,7 @@ import '../../widgets/toast.dart';
 import 'match_setup_sheet.dart';
 import 'scoreboard_page.dart';
 
-/// Etapas 4 e 6: começar partidas, voltar ao placar e seguir para a próxima.
+/// Começar partidas, voltar ao placar e seguir para a próxima.
 class MatchesSection extends StatelessWidget {
   final Pelada pelada;
   const MatchesSection({required this.pelada, super.key});
@@ -30,7 +30,6 @@ class MatchesSection extends StatelessWidget {
       children: [
         SectionTitle(
           'Partidas',
-          step: 4,
           hint: canPlay
               ? null
               : 'Monte pelo menos dois times para começar a jogar.',

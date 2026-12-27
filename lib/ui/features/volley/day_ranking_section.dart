@@ -25,7 +25,6 @@ class DayRankingSection extends StatelessWidget {
       children: [
         SectionTitle(
           'Ranking do dia',
-          step: 5,
           hint: 'Vitórias, saldo de sets, saldo de pontos e confronto direto.',
         ),
         if (played.isEmpty)

@@ -11,6 +11,8 @@ import 'day_ranking_section.dart';
 import 'matches_section.dart';
 import 'participants_section.dart';
 import 'pelada_form_sheet.dart';
+import 'teams_edit_page.dart';
+import 'teams_overview.dart';
 import 'teams_section.dart';
 import 'volley_bits.dart';
 import 'volley_share.dart';
@@ -20,7 +22,10 @@ Future<void> openPelada(BuildContext context, String id) => Navigator.of(
   context,
 ).push(MaterialPageRoute<void>(builder: (_) => PeladaPage(peladaId: id)));
 
-/// Uma pelada do começo ao fim: etapas 2 a 7 do fluxo.
+/// Uma pelada do começo ao fim. Enquanto os times não saem, a tela é o
+/// cadastro (etapas 2 e 3). Depois do primeiro sorteio ela vira a mesa de
+/// jogo — partidas e ranking —, e a lista de gente e de times passa a morar
+/// atrás do botão "Editar times".
 class PeladaPage extends StatelessWidget {
   final String peladaId;
   const PeladaPage({required this.peladaId, super.key});
@@ -33,6 +38,8 @@ class PeladaPage extends StatelessWidget {
       // apagada em outra tela: nada a mostrar
       return Scaffold(appBar: AppBar(), body: const SizedBox.shrink());
     }
+    // Antes do primeiro sorteio a pelada ainda está sendo montada.
+    final setup = pelada.teams.isEmpty && pelada.matches.isEmpty;
     return Scaffold(
       appBar: AppBar(
         actions: [
@@ -43,6 +50,8 @@ class PeladaPage extends StatelessWidget {
               switch (value) {
                 case 'edit':
                   await showPeladaForm(context, peladaId: peladaId);
+                case 'teams':
+                  await openTeamsEditor(context, peladaId);
                 case 'share':
                   if (!context.mounted) return;
                   await showShareSheet(
@@ -79,6 +88,11 @@ class PeladaPage extends StatelessWidget {
             },
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'edit', child: Text('Editar pelada')),
+              if (!setup)
+                const PopupMenuItem(
+                  value: 'teams',
+                  child: Text('Editar times'),
+                ),
               const PopupMenuItem(
                 value: 'share',
                 child: Text('Compartilhar times e ranking'),
@@ -105,10 +119,14 @@ class PeladaPage extends StatelessWidget {
         title: formatDate(pelada.date),
         subtitle: peladaSubtitle(pelada),
         children: [
-          ParticipantsSection(pelada: pelada),
-          TeamsSection(pelada: pelada),
-          MatchesSection(pelada: pelada),
-          DayRankingSection(pelada: pelada),
+          if (setup) ...[
+            ParticipantsSection(pelada: pelada, step: 2),
+            TeamsSection(pelada: pelada, step: 3),
+          ] else ...[
+            TeamsOverview(pelada: pelada),
+            MatchesSection(pelada: pelada),
+            DayRankingSection(pelada: pelada),
+          ],
           const SizedBox(height: 12),
           if (pelada.isOpen && pelada.playedMatches.isNotEmpty)
             OutlinedButton.icon(

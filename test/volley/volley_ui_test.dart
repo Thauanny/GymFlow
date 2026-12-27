@@ -8,6 +8,7 @@ import 'package:gymflow/ui/features/volley/invite_claim_page.dart';
 import 'package:gymflow/ui/features/volley/pelada_page.dart';
 import 'package:gymflow/ui/features/volley/player_card_page.dart';
 import 'package:gymflow/ui/features/volley/scoreboard_page.dart';
+import 'package:gymflow/ui/features/volley/teams_edit_page.dart';
 import 'package:gymflow/ui/features/volley/volley_home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -93,7 +94,7 @@ void main() {
     expect(d.volley.state.openPelada!.id, hoje.id);
   });
 
-  testWidgets('a pelada mostra presentes, times e a conta de reservas', (
+  testWidgets('com os times montados a pelada mostra só o resumo e o jogo', (
     tester,
   ) async {
     sized(tester);
@@ -102,12 +103,64 @@ void main() {
     await tester.pumpWidget(app(d, PeladaPage(peladaId: pelada.id)));
     await tester.pumpAndSettle();
 
-    expect(find.text('TIMES'), findsOneWidget);
-    expect(find.textContaining('10 presentes'), findsOneWidget);
+    // resumo compacto no lugar do cadastro
+    expect(find.text('TIMES DO DIA'), findsOneWidget);
     expect(find.textContaining('2 times'), findsOneWidget);
+    expect(find.textContaining('2 reservas'), findsOneWidget);
+    expect(find.text('PARTIDAS'), findsOneWidget);
+    expect(find.text('RANKING DO DIA'), findsOneWidget);
+    // a listagem de participantes e a força dos times saíram da tela
+    expect(find.text('PARTICIPANTES'), findsNothing);
+    expect(find.textContaining('força'), findsNothing);
+    // mas os nomes de quem joga em cada time continuam à vista
+    expect(find.textContaining('Jogador 0'), findsOneWidget);
+  });
+
+  testWidgets('"Editar times" abre o cadastro completo em outra tela', (
+    tester,
+  ) async {
+    sized(tester);
+    final d = (await tester.runAsync(deps))!;
+    final pelada = ready(d, players: 10);
+    await tester.pumpWidget(app(d, PeladaPage(peladaId: pelada.id)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Editar times'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TeamsEditPage), findsOneWidget);
+    expect(find.text('PARTICIPANTES'), findsOneWidget);
+    expect(find.text('TIMES'), findsOneWidget);
     expect(find.text('RESERVAS'), findsOneWidget);
     // força de cada time à vista
     expect(find.textContaining('força'), findsNWidgets(2));
+
+    await tester.tap(find.text('Pronto'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TeamsEditPage), findsNothing);
+    expect(find.text('TIMES DO DIA'), findsOneWidget);
+  });
+
+  testWidgets('pelada nova começa no cadastro, com as etapas 2 e 3', (
+    tester,
+  ) async {
+    sized(tester);
+    final d = (await tester.runAsync(deps))!;
+    final pelada = d.volley.createPelada(
+      date: DateTime(2026, 12, 27),
+      place: 'Praia',
+      mode: VolleyMode.areia,
+    );
+    await tester.pumpWidget(app(d, PeladaPage(peladaId: pelada.id)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('PARTICIPANTES'), findsOneWidget);
+    expect(find.text('TIMES'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget); // número da etapa
+    expect(find.text('3'), findsOneWidget);
+    // partidas e ranking só aparecem depois que os times saem
+    expect(find.text('PARTIDAS'), findsNothing);
+    expect(find.text('RANKING DO DIA'), findsNothing);
   });
 
   testWidgets('placar: marca ponto, desfaz e indica o saque', (tester) async {
