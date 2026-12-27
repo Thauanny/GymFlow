@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/theme/app_theme.dart';
 import 'state/app_dependencies.dart';
 import 'state/theme_cubit.dart';
+import 'ui/features/volley/invite_claim_page.dart';
 import 'ui/shell/app_shell.dart';
 
 class GymFlowApp extends StatefulWidget {
@@ -40,7 +41,8 @@ class _ThemedApp extends StatelessWidget {
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
         themeMode: mode,
-        home: const AppShell(),
+        // um link de convite do vôlei abre a ficha do jogador
+        home: const VolleyInviteGate(child: AppShell()),
       ),
     );
   }

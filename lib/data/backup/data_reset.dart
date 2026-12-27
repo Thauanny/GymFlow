@@ -10,6 +10,7 @@ enum ResetScope {
   runs,
   equipment,
   motion,
+  volley,
   all,
 }
 
@@ -36,6 +37,14 @@ const _equipmentKeys = ['equip2', 'dumbbells', 'avoid_items'];
 /// Sessões da análise de movimento (a altura e os limites ficam).
 const _motionKeys = ['motion_sessions'];
 
+/// Vôlei: jogadores cadastrados, peladas e o convite aberto neste aparelho.
+const _volleyKeys = [
+  'volley_players',
+  'volley_peladas',
+  'volley_link',
+  'volley_organizer',
+];
+
 /// Apaga partes dos dados salvos e manda o app recarregar o estado.
 class DataResetService {
   final KeyValueStore _store;
@@ -61,6 +70,7 @@ class DataResetService {
       ResetScope.runs => _runKeys,
       ResetScope.equipment => _equipmentKeys,
       ResetScope.motion => _motionKeys,
+      ResetScope.volley => _volleyKeys,
       ResetScope.all => backupKeys,
     };
     for (final key in keys) {

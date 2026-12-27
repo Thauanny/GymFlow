@@ -126,6 +126,22 @@ const _options = [
     done: 'Análises de movimento apagadas.',
   ),
   _Option(
+    scope: ResetScope.volley,
+    icon: Icons.sports_volleyball_outlined,
+    title: 'Apagar dados do vôlei',
+    subtitle:
+        'Jogadores cadastrados, peladas, times e rankings. Mantém treinos e '
+        'corridas.',
+    question: 'Apagar os dados do vôlei?',
+    message:
+        'O cadastro de jogadores, as peladas, os times, as partidas e os '
+        'rankings serão apagados, junto com a ficha de jogador aberta por '
+        'link neste aparelho. Treinos, corridas e progresso continuam. Não dá '
+        'para desfazer.',
+    confirm: 'Apagar vôlei',
+    done: 'Dados do vôlei apagados.',
+  ),
+  _Option(
     scope: ResetScope.all,
     icon: Icons.delete_forever_rounded,
     title: 'Apagar tudo',
